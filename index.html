@@ -240,7 +240,7 @@
       <a href="https://igan3w.github.io/sourcing/" data-local="/sourcing" target="_blank" class="ora-eco-pill">🌏 소싱랩</a>
       <a href="https://igan3w.github.io/strategy/" data-local="/strategy" target="_blank" class="ora-eco-pill">📈 시장전략</a>
       <a href="https://igan3w.github.io/notes/" data-local="/notes" target="_blank" class="ora-eco-pill">📝 노션+</a>
-      <a href="https://igan3w.github.io/erp/" target="_blank" class="ora-eco-pill">🏭 ERP</a>
+      <a href="https://igan3w.github.io/erp/" data-local="/erp/" target="_blank" class="ora-eco-pill">🏭 ERP</a>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <div class="flex items-center bg-slate-950/90 border border-amber-500/55 rounded-md px-2 py-0.5 shrink-0">
@@ -248,8 +248,6 @@
         <select id="topAiModelSelector" class="bg-transparent text-amber-300 font-black text-[11px] outline-none cursor-pointer shrink-0 max-w-[195px] truncate" onchange="syncAiModelSelection(this.value)">
           <option value="gemini-4-carbon" selected>💎 Gemini 4.0 Carbon (플래그십)</option>
           <option value="gemini-3.8-flash">⚡ Gemini 3.8 Flash (차세대 고속)</option>
-          <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro (정밀 분석)</option>
-          <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (고속 경량)</option>
         </select>
       </div>
       <div class="flex items-center bg-slate-950/90 border border-blue-700/60 rounded-md px-2 py-0.5 shrink-0">
@@ -415,8 +413,6 @@
             <select id="sidebarAiModelSelector" class="w-full bg-transparent text-amber-300 text-xs font-black outline-none cursor-pointer" onchange="syncAiModelSelection(this.value)">
               <option value="gemini-4-carbon" selected>💎 Gemini 4.0 Carbon (최상위 플래그십 카본 / 비전·딥씽킹)</option>
               <option value="gemini-3.8-flash">⚡ Gemini 3.8 Flash (최신 차세대 고속 에이전트)</option>
-              <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro (초정밀 B2B 심층 엔지니어링 분석)</option>
-              <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (초고속 하이퍼 에이전트)</option>
             </select>
           </div>
 
@@ -1035,7 +1031,7 @@
             <span class="text-[10px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded font-bold">프리뷰 실시간 반영</span>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            소형·부품은 <b>법인카드/네이버페이 즉시결제</b>로 유도하고, 엔진·특장·대형윈치는 <b>명판·현장 사진 문자 상담(010-8931-7788)</b>으로 연결해 이탈률을 차단합니다.
+            소형·부품은 <b>법인카드/네이버페이 즉시결제</b>로 유도하고, 엔진·특장·대형윈치는 <b>명판·현장 사진 카카오톡·전화 상담(1600-5157)</b>으로 연결해 이탈률을 차단합니다.
           </p>
           <div class="grid grid-cols-2 gap-1.5 text-[11px] font-black">
             <button type="button" onclick="setFunnelTrackMode('auto')" data-funnel-btn="auto" class="py-2 px-2 rounded-lg border bg-amber-500 text-slate-950 border-amber-400 transition">
@@ -3620,20 +3616,75 @@
       loadModel(code);
     }
 
-    async function syncLiveErpData() {
-      const cnt = (window.ORA_ERP_CATALOG || []).length || 169;
-      showToast('igan3w.github.io/erp 동기화 확인 중...', 'fa-rotate text-blue-400');
+    function mapOfficialCatToStudio(rawCat, subCat, name) {
+      const s = `${rawCat || ''} ${subCat || ''} ${name || ''}`;
+      if (/엔진|포터블|도크마|혼다|배터리/.test(s)) return '엔진윈치';
+      if (/미니|특수|무대|리모트|승강기/.test(s)) return '미니/특수윈치';
+      if (/호이스트|체인블럭|레바블럭|트롤리/.test(s)) return '호이스트';
+      if (/수동|DC|12V|24V|유압|차량|구난|핸드/.test(s)) return '수동/DC/유압윈치';
+      if (/파레트|스태커|리프트|도비|크레인|운반|자재/.test(s)) return '운반하역유압';
+      return '전동윈치';
+    }
+
+    async function syncLiveErpData(silent) {
+      if (!silent) showToast('📦 오라테크 공식 473종 마스터 카탈로그 불러오는 중...', 'fa-rotate text-blue-400');
       try {
-        const res = await fetch('https://igan3w.github.io/erp/', { cache: 'no-store' });
-        if (res.ok) {
-          showToast(`igan3w.github.io/erp ${cnt}개 품목 최신 동기화 완료!`, 'fa-circle-check text-emerald-400');
-        } else {
-          showToast(`ERP ${cnt}개 품목 로컬 DB 최신 유지 완료!`, 'fa-circle-check text-emerald-400');
+        const isSrvHost = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.endsWith('.up.railway.app'));
+        const catOrigin = isSrvHost ? '' : 'https://naver-store-ai-manager-production.up.railway.app';
+        const res = await fetch(catOrigin + '/ora_catalog_full.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawList = await res.json();
+        if (!Array.isArray(rawList) || !rawList.length) throw new Error('빈 카탈로그');
+        window.ORA_ERP_CATALOG = window.ORA_ERP_CATALOG || [];
+        const existing = new Set(window.ORA_ERP_CATALOG.map(x => String(x.code || '').trim().toUpperCase()));
+        let added = 0;
+        for (const item of rawList) {
+          const baseCode = String(item.code || item.id || '').trim();
+          const code = existing.has(baseCode.toUpperCase())
+            ? `${baseCode}-${item.id || added}`
+            : baseCode;
+          if (!code || existing.has(code.toUpperCase())) continue;
+          existing.add(code.toUpperCase());
+          const thumb = item.thumbLocal
+            ? catOrigin + '/ora_assets/orawinch_thumbs/' + String(item.thumbLocal).replace(/^thumbs\//, '')
+            : ((item.detailImgs && item.detailImgs[0] && item.detailImgs[0].url)
+                ? (catOrigin + '/api/orawinch-img?url=' + encodeURIComponent(item.detailImgs[0].url))
+                : catOrigin + '/ora_assets/ci_ora_logo.png');
+          window.ORA_ERP_CATALOG.push({
+            code,
+            name: item.name || code,
+            cat: mapOfficialCatToStudio(item.cat, item.subCat, item.name),
+            series: item.subCat || item.cat || '공식홈 마스터',
+            cap: item.cap || '제원표 참조',
+            power: item.specSummary || '',
+            rope: '',
+            price: 0,
+            img: thumb,
+            _officialMaster: true
+          });
+          added++;
+        }
+        if (typeof populateQuickModelSelector === 'function') populateQuickModelSelector();
+        if (typeof filterErpItems === 'function') filterErpItems(currentErpSearchQuery || '');
+        const total = window.ORA_ERP_CATALOG.length;
+        const titleEl = document.getElementById('erpCatalogModalTitle');
+        if (titleEl) titleEl.textContent = `(주)오라테크 공식 마스터 품목 카탈로그 (전체 ${total}종)`;
+        const badgeEl = document.getElementById('erpFilterCountBadge');
+        if (badgeEl) badgeEl.textContent = `${total}개 품목 연동됨`;
+        if (!silent) {
+          showToast(`📦 오라테크 공식 마스터 ${total}종 동기화 완료! (신규 +${added}종)`, 'fa-circle-check text-emerald-400');
         }
       } catch (e) {
-        showToast(`로컬 내장 ${cnt}개 정품 DB 연동 완료!`, 'fa-circle-check text-emerald-400');
+        const cnt = (window.ORA_ERP_CATALOG || []).length || 169;
+        if (!silent) showToast(`로컬 내장 ${cnt}개 정품 DB 연동 유지 (${e.message})`, 'fa-circle-check text-emerald-400');
       }
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        setTimeout(() => syncLiveErpData(true), 700);
+      }
+    });
 
 
     const OFFICIAL_ASSETS = {
@@ -4434,7 +4485,7 @@
           : `• <b>단선(1:1) 직결 견인:</b> 기본 정격 <b>${pullCap}</b> (${speed})<br>• <b>복선(2:1) 스윙 도르래 1개 결합:</b> 정확히 <b>${doublePull}</b> 증폭<br>• <b>복합(3:1~4:1) 더블 도르래 다중 걸기:</b> 최대 <b>${maxPull}</b> 증폭 (움직도르래 물리 원리로 엔진/모터 무리 없이 고중량 견인)`
       );
 
-      const b2bNotice = p.b2bNotice || '국세청 전자세금계산서 100% 당일 즉시 발행 | 관공서·산림조합·한전·대기업 나라장터/수의계약 공식 납품처 (주)오라테크 (직통: 1600-5157 / 010-8931-7788)';
+      const b2bNotice = p.b2bNotice || '국세청 전자세금계산서 100% 당일 즉시 발행 | 관공서·산림조합·한전·대기업 나라장터/수의계약 공식 납품처 (주)오라테크 (직통: 1600-5157 / 02-2266-0989)';
 
       // AI 원고 생성 시 '실제로 화면에 쓰이는 제원'을 그대로 넘기기 위한 스냅샷 (전용 제원이 정의된 계열만 신뢰)
       const hasCuratedSpec = /^(PCW-|PCH-|VF-|DU-|CP-|KD-|APW-)/.test(code);
@@ -5774,11 +5825,11 @@
       <div class="ora-flex-between" style="background:#0f172a; color:#ffffff; border-radius:12px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div style="text-align:left;">
           <div style="font-size:11px; color:#94a3b8; font-weight:700;">(주)오라테크 기술영업부 & 자체 정비실</div>
-          <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:2px;">대표전화: 1600-5157 / 031-434-5157</div>
+          <div style="font-size:17px; font-weight:900; color:#38bdf8; margin-top:2px;">대표전화: 1600-5157 / 02-2266-0989</div>
         </div>
         <div style="text-align:right;">
           <div style="font-size:11px; color:#94a3b8; font-weight:700;">긴급 현장 기술·견적 직통</div>
-          <div style="font-size:16px; font-weight:900; color:#fbbf24; margin-top:2px;">010-8931-7788</div>
+          <div style="font-size:16px; font-weight:900; color:#fbbf24; margin-top:2px;">02-2266-0989</div>
         </div>
       </div>
     </div>
@@ -7147,7 +7198,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
     { "q": "Q7. 현장에서 가장 주의해야 할 사용 수칙은?", "a": "안전 수칙 핵심 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q8. 우리 현장에 이 모델이 맞는지 고르는 기준은?", "a": "하중·전원/연료 기준 선택 가이드 1~2문장 즉답 (50~60자 이내)" }
   ],
-  "b2bNotice": "전자세금계산서 100% 당일 발행 · 관공서 나라장터/수의계약 견적 즉시 지원 (1600-5157 / 010-8931-7788)"
+  "b2bNotice": "전자세금계산서 100% 당일 발행 · 관공서 나라장터/수의계약 견적 즉시 지원 (1600-5157 / 02-2266-0989)"
 }`;
           let res = null;
           if (window.location.protocol.startsWith('http') && !isStaticWebHost()) {
@@ -7671,7 +7722,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       ctx.strokeRect(50, 855, 900, 95);
       ctx.fillStyle = '#fbbf24';
       ctx.font = '900 28px "Pretendard", "Malgun Gothic", sans-serif';
-      ctx.fillText('📞 (주)오라테크 기술영업·관공서 발주 직통: 1600-5157 / 010-8931-7788', 80, 913);
+      ctx.fillText('📞 (주)오라테크 기술영업·관공서 발주 직통: 1600-5157 / 02-2266-0989', 80, 913);
 
       const dataUrl = canvas.toDataURL('image/png');
       updateMainImage(dataUrl);
@@ -8674,7 +8725,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
           <div style="background:rgba(15,23,42,0.75);border:1.5px solid #38BDF8;border-radius:14px;padding:14px 20px;text-align:right;flex-shrink:0;">
             <div style="font-size:11px;color:#93C5FD;font-weight:800;">기술상담 · 대량견적 직통</div>
             <div style="font-size:24px;font-weight:900;color:#FBBF24;">1600-5157</div>
-            <div style="font-size:12px;color:#FFFFFF;font-weight:700;">010-8931-7788</div>
+            <div style="font-size:12px;color:#FFFFFF;font-weight:700;">02-2266-0989</div>
           </div>
         </div>
       </div>`;
@@ -10575,7 +10626,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       <div class="ora-box-pad" style="background:#f8fafc; border-left:4px solid ${themePrimary}; border-radius:0 12px 12px 0; padding:18px; border-top:1px solid #e2e8f0; border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; text-align:left;">
         <div style="font-size:13px; font-weight:900; color:#dc2626; margin-bottom:6px;">💬 의구심 4. "관공서/법인 회계 처리용 서류가 당일 바로 나오나요?"</div>
         <div style="font-size:12.5px; color:#1e293b; line-height:1.65;">
-          <b>✔ 팩트체크:</b> 국세청 전자세금계산서 당일 즉시 발행은 기본이며, 나라장터(G2B)·수의계약용 <b>정식 직인 견적서·비교견적서·규격서</b>를 직통번호 <b>1600-5157</b>(문자 <b>010-8931-7788</b>) 또는 네이버 톡톡으로 요청하시면 10분 내 즉시 발송해 드립니다.
+          <b>✔ 팩트체크:</b> 국세청 전자세금계산서 당일 즉시 발행은 기본이며, 나라장터(G2B)·수의계약용 <b>정식 직인 견적서·비교견적서·규격서</b>를 직통번호 <b>1600-5157</b>(직통 <b>02-2266-0989</b>) 또는 네이버 톡톡으로 요청하시면 10분 내 즉시 발송해 드립니다.
         </div>
       </div>
     </div>
@@ -10612,7 +10663,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
               </div>
               <div style="text-align:right; font-size:12px; line-height:1.6; border:1px solid #cbd5e1; padding:10px 14px; border-radius:8px; background:#f8fafc; position:relative;">
                 <div style="font-weight:900; font-size:14px; color:#0f172a;">공급자: 주식회사 오라테크 (ORA-TECH Co., Ltd.)</div>
-                <div>대표번호: 1600-5157 / 031-434-5157 | 직통: 010-8931-7788</div>
+                <div>대표번호: 1600-5157 / 02-2266-0989 | 카카오톡: 오라테크</div>
                 <div>종목: 산업용 윈치·호이스트·산림장비 공식 수입 및 제조</div>
                 <div style="display:inline-block; margin-top:4px; border:2px solid #dc2626; color:#dc2626; font-weight:900; font-size:10px; padding:1px 6px; border-radius:4px;">(주)오라테크 대표이사 직인 날인필</div>
               </div>
@@ -11373,7 +11424,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         </div>
       </div>
       <div style="background:#fbbf24; color:#0f172a; border-radius:10px; padding:9px 14px; font-weight:900; font-size:13px;">
-        📞 조달·견적 직통: 1600-5157 / 010-8931-7788
+        📞 조달·견적 직통: 1600-5157 / 02-2266-0989
       </div>
     </div>
     <div class="ora-grid-3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:left; font-size:12px;">
@@ -11406,7 +11457,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         </div>
       </div>
       <div style="background:#fbbf24; color:#0f172a; border-radius:12px; padding:10px 16px; font-weight:900; font-size:13.5px; box-shadow:0 6px 18px rgba(251,191,36,0.25);">
-        📲 사진판독 직통문자: 010-8931-7788
+        📲 사진판독 카톡·전화: 1600-5157
       </div>
     </div>
 
@@ -11418,7 +11469,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       </div>
       <div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:12px; padding:14px;">
         <div style="font-size:11px; font-weight:900; color:#fbbf24; margin-bottom:4px;">2단계 · 전문 엔지니어 직접 판독</div>
-        <div style="font-size:13.5px; font-weight:900; color:#ffffff; margin-bottom:3px;">010-8931-7788 문자 / 1600-5157</div>
+        <div style="font-size:13.5px; font-weight:900; color:#ffffff; margin-bottom:3px;">카카오톡 오라테크 / 1600-5157</div>
         <div style="font-size:11.5px; color:#cbd5e1; line-height:1.5;">실제 하중·경사도·전압을 계산해 과투자나 용량 부족 없는 정확한 모델을 짚어드립니다.</div>
       </div>
       <div style="background:rgba(15,23,42,0.85); border:1px solid #4ade80; border-radius:12px; padding:14px;">
@@ -11809,8 +11860,8 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 ✔ (주)오라테크 공식 1년 무상 A/S 및 순정 소모품 평생 직공급 보증
 ✔ 법인카드 / 네이버 스마트스토어 결제 / 계좌이체 모두 가능합니다.
 
-사업자등록증을 이 번호(010-8931-7788)로 문자 주시면 세금계산서 발행 및 출고 송장을 바로 보내드리겠습니다. 감사합니다!
-- (주)오라테크 기술영업부 (대표: 1600-5157 / 직통: 010-8931-7788) -`;
+사업자등록증을 카카오톡(오라테크) 또는 1600-5157로 주시면 세금계산서 발행 및 출고 송장을 바로 보내드리겠습니다. 감사합니다!
+- (주)오라테크 기술영업부 (대표: 1600-5157 / 직통: 02-2266-0989) -`;
     }
 
     function copyOneMinQuoteText() {
@@ -11862,7 +11913,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 
 [12~15초 · 정품 명판 & 직통번호 클로징]
 • 촬영 화면: (주)오라테크 정품 시리얼 스티커 + 당일 화물 포장 장면
-• 화면 자막: "당일 화물 출고 · 명판 사진 문자 판독 010-8931-7788 (오라테크 1600-5157)"
+• 화면 자막: "당일 화물 출고 · 명판 사진 카톡·전화 판독 02-2266-0989 (오라테크 1600-5157)"
 
 🏷️ 필수 해시태그 (고정댓글에 스마트스토어 링크 삽입!):
 #오라테크 #${code.replace(/[^a-zA-Z0-9]/g, '')} #엔진윈치 #전동윈치 #특장윈치 #벌목윈치 #케이블포설 #자재양중기 #윈치추천`;
@@ -11887,9 +11938,9 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 저희 (주)오라테크에서 출고되는 모든 [${code}] 정품은 담당 엔지니어가 출고 전 부하 테스트와 브레이크 잠금 검수를 100% 완료한 뒤 발송하며, 순정 로프·와이어·리모컨·브레이크 부품을 평생 직공급해 드립니다.
 
 ■ 3. 우리 현장에 맞는 윈치 용량, 사진 1장으로 1분 만에 확인하세요!
-장착하실 차량 적재함, 현장 구조물, 혹은 기존에 쓰시던 윈치 명판 사진을 찍어 [010-8931-7788]로 문자 주시면 오라테크 기술진이 정확한 규격과 정식 직인 견적서를 즉시 보내드립니다. (국세청 전자세금계산서·나라장터·스마트스토어 법인카드 결제 지원)
+장착하실 차량 적재함, 현장 구조물, 혹은 기존에 쓰시던 윈치 명판 사진을 찍어 카카오톡(오라테크) 또는 1600-5157로 주시면 오라테크 기술진이 정확한 규격과 정식 직인 견적서를 즉시 보내드립니다. (국세청 전자세금계산서·나라장터·스마트스토어 법인카드 결제 지원)
 
-📞 (주)오라테크 대표상담: 1600-5157 / 긴급 문자판독: 010-8931-7788`;
+📞 (주)오라테크 대표상담: 1600-5157 / 직통 기술상담: 02-2266-0989`;
         showToast(`✍️ [${code}] 네이버 블로그 상위노출 시공사례 원고가 생성되었습니다!`);
       }
     }
@@ -11911,7 +11962,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 3) 사용 중이신 장비 시동·기어 점검 및 보상판매 상담 환영
 
 필요하신 부자재나 견적 있으시면 언제든 편하게 답장 또는 전화 주십시오! 늘 안전한 작업 되시길 기원합니다.
-- (주)오라테크 배상 (1600-5157 / 직통 010-8931-7788) -`,
+- (주)오라테크 배상 (1600-5157 / 직통 02-2266-0989) -`,
 
         truck: `[오라테크 특장·셀프로더·구난윈치 거래처 특별 안내]
 대표님 안녕하십니까, (주)오라테크입니다.
@@ -11919,7 +11970,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 
 현재 1톤~5톤 셀프로더 및 특장차량용 12V/24V 고하중 구난윈치(DV 시리즈), PTO 유압윈치, 그리고 작업 효율을 2배 높여주는 [장거리 방수 무선리모컨 세트 & 정품 와이어로프] 특판 재고를 넉넉히 확보해 두었습니다.
 
-기존 윈치 교체나 신규 특장 제작 건이 있으실 때 장착부 사진 한 장만(010-8931-7788) 보내주시면 거래처 우대 단가로 당일 화물 직발송해 드리겠습니다!
+기존 윈치 교체나 신규 특장 제작 건이 있으실 때 장착부 사진 한 장만(카카오톡 오라테크 / 1600-5157) 보내주시면 거래처 우대 단가로 당일 화물 직발송해 드리겠습니다!
 - (주)오라테크 드림 (1600-5157) -`,
 
         mro: `[오라테크 기존 구매고객 전용 소모품(로프·와이어·리모컨) 특별 할인]
@@ -11931,7 +11982,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 • 전동·특장윈치 규격별 항공용 아연도금 와이어로프 & 단조 안전후크
 • 2배 배력 스윙 도르래(활차) 및 산업용 무선리모컨 추가 세트
 
-쓰시는 모델명이나 사진만 문자(010-8931-7788) 주시면 딱 맞는 순정 규격으로 오늘 바로 발송해 드립니다!`,
+쓰시는 모델명이나 사진만 카카오톡(오라테크) 또는 1600-5157로 주시면 딱 맞는 순정 규격으로 오늘 바로 발송해 드립니다!`,
 
         gov: `[(주)오라테크 관공서·산림조합·법인 정품 장비 납품 및 견적 지원 안내]
 담당자님 안녕하십니까, 산업용 윈치·호이스트 공식 공급원 (주)오라테크입니다.
@@ -11941,7 +11992,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 • 행정 지원: 정식 직인 견적서 · 비교견적서 · 상세 규격서 10분 내 즉시 발행 (나라장터/법인카드/전자세금계산서 즉시 대응)
 
 필요하신 사양을 말씀해 주시면 예산 범위에 맞춘 최적 규격서를 즉시 송부드리겠습니다.
-- (주)오라테크 기술영업부 (1600-5157 / 010-8931-7788) -`
+- (주)오라테크 기술영업부 (1600-5157 / 02-2266-0989) -`
       };
 
       ta.value = templates[kind] || templates.forestry;
@@ -12240,19 +12291,19 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="font-black text-white text-base">(주)오라테크 ERP 정품 품목 카탈로그 (전체 169종)</h3>
+            <h3 id="erpCatalogModalTitle" class="font-black text-white text-base">(주)오라테크 공식 마스터 품목 카탈로그 (전체 473+종)</h3>
             <span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              igan3w.github.io/erp 100% 실시간 연동
+              공식홈 473종 마스터 실시간 연동
             </span>
           </div>
-          <p class="text-xs text-slate-400">오라테크 ERP 시스템에 등록된 169개 산업용 엔진·특장·전동윈치·호이스트·운반기계 품목을 즉시 로드하여 스마트스토어 상세페이지를 제작합니다.</p>
+          <p class="text-xs text-slate-400">오라테크 공식홈페이지·ERP 통합 마스터 품목(엔진·특장·전동윈치·호이스트·운반기계)을 검색해 1클릭으로 스마트스토어 상세페이지를 제작합니다.</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="syncLiveErpData()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition" title="GitHub Pages ERP 최신 품목 실시간 재동기화">
+        <button type="button" onclick="syncLiveErpData(false)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition" title="오라테크 공식 473종 마스터 카탈로그 실시간 재동기화">
           <i class="fa-solid fa-rotate text-amber-400"></i>
-          <span>ERP 실시간 동기화</span>
+          <span>📦 공식 473종 불러오기</span>
         </button>
         <button type="button" onclick="closeErpCatalogModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
