@@ -4626,6 +4626,7 @@
       const agencySkin = window.oraAgencySkin || 'editorial';
       const agencyArchetypeCss = `
 .ora-mp-root { font-size: 15px; color: #0f172a; }
+.ora-mp-root .ora-h1, .ora-mp-root .ora-h2, .ora-mp-root .ora-h3, .ora-mp-root .ora-sub, .ora-mp-root .ora-sec-desc { text-wrap: balance; }
 .ora-mp-root .ora-kpi-val, .ora-mp-root .ora-num-tab { font-variant-numeric: tabular-nums; }
 .ora-mp-root .ora-kicker { font-family: 'Pretendard', -apple-system, sans-serif !important; letter-spacing: 0.06em !important; font-weight: 800; }
 .ora-mp-root .ora-proof-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px; }
@@ -4691,8 +4692,8 @@
   .ora-mp-root *, .ora-mp-root *::before, .ora-mp-root *::after { box-sizing: border-box; }
   ${agencyArchetypeCss}
   ${mobileFrameCss}
-  @container oramp (max-width: 640px) { ${mobileCssRules} }
-  @media only screen and (max-width: 680px) { ${mobileCssRules} }
+  @container oramp (max-width: 520px) { ${mobileCssRules} }
+  @media only screen and (max-width: 640px) { ${mobileCssRules} }
 </style>
 
   <!-- SECTION 00: 상단 오라테크 브랜드 헤더 스트립 -->
@@ -5476,9 +5477,9 @@
       </table>
     </div>
   </div>` : ''}
-  <div class="ora-topbar" style="background:#f7f7f5; color:#141414; padding:16px 36px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #e4e4e0;">
-    <div style="font-size:13px; font-weight:700; color:#141414;">출고 전 작동·브레이크 점검 후 발송 · 자체 정비실 부품 수급 및 수리 지원</div>
-    <span style="font-size:12px; color:#52525b; font-weight:600;">평일 15시 이전 당일 출고</span>
+  <div class="ora-dispatch-bar" style="background:#eff6ff; color:#093268; padding:18px 36px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid #bfdbfe; border-bottom:1px solid #bfdbfe;">
+    <div style="font-size:14.5px; font-weight:800; color:#093268;">출고 전 작동·브레이크 점검 후 발송 · 자체 정비실 부품 수급 및 수리 지원</div>
+    <span style="font-size:13.5px; color:#0e448a; font-weight:700;">평일 15시 이전 당일 출고</span>
   </div>`}
   ${densityMode === 'full' ? `
   <div class="ora-sec" style="padding:52px 36px; background:#ffffff; border-bottom:1px solid #e4e4e0;">
@@ -6577,7 +6578,7 @@
         },
         'PCW-5000': {
           tagline: "자중 16kg · 거리 무제한 1톤 혼다 엔진윈치 [PCW-5000]",
-          subTagline: "산악·케이블 포설 현장에서 혼자 들고 들어가 작업하는 캡스턴 윈치. 로프 100m·300m 끝까지 정격 1,000kg(복선 2톤) 힘을 일정하게 유지합니다.",
+          subTagline: "산악·케이블 포설 현장에 혼자 들고 들어가 작업하는 캡스턴 윈치로, 100m·300m 끝까지 정격 1,000kg(복선 2톤) 힘을 유지합니다.",
           problemTitle: "급경사 산비탈·장거리 현장에서 기존 인력·드럼 윈치의 한계",
           problemList: [
             "다인원 줄당김 부담 — 여러 명이 비탈길에서 줄을 당기면 미끄럼·부상 위험이 큽니다",
