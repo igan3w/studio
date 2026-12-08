@@ -10614,7 +10614,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       categoryKiller: true,     // [v3] 카테고리별 킬러 설득 인포그래픽 (엔진vs드럼 / 특장1.5배 / 전원체크)
       universalBlueprint: true, // [v3] 전 모델 외형 치수 벡터 블루프린트(CAD)
       mroUpsell: true,          // [v3] 객단가 UP 필수 소모품 직공급 보증 & 공식 대리점 엠블럼
-      videoStoryboard: false,   // 12. 작동 영상 시네마 프레임 & 4단계 스토리보드
+      videoStoryboard: true,    // 12. 작동 영상 시네마 프레임 & 4단계 스토리보드 (슬림/표준/풀스펙 필수)
       slopeSim: false,          // 5. 경사각·견인력 시뮬레이터
       powerCableSim: true,      // 15. 전선 굵기(sq)·전압강하·발전기 / 동력원 연료 규격표
       lineupCompare: true,      // 8. 자사 라인업 1:3 비교표
@@ -10665,7 +10665,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       if (window.oraCopyDensity === 'compact') {
         window.oraSectionToggles = Object.assign({}, keepV3, {
           motionBanner: true,
-          videoStoryboard: Boolean(window.oraCustomVideoUrl),
+          videoStoryboard: true,
           slopeSim: false,
           powerCableSim: true,
           lineupCompare: true,
@@ -10674,7 +10674,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       } else if (window.oraCopyDensity === 'standard') {
         window.oraSectionToggles = Object.assign({}, keepV3, {
           motionBanner: true,
-          videoStoryboard: Boolean(window.oraCustomVideoUrl),
+          videoStoryboard: true,
           slopeSim: true,
           powerCableSim: true,
           lineupCompare: true,
@@ -11474,23 +11474,15 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
     </div>
 
     ${ytId ? `
-    <a href="https://youtu.be/${ytId}" target="_blank" rel="noopener" style="max-width:788px; margin:0 auto 20px auto; background:#ffffff; border:1px solid #dce6f2; border-radius:6px; overflow:hidden; display:grid; grid-template-columns:1.1fr 1fr; align-items:center; text-decoration:none; color:inherit;" class="ora-split">
-      <div class="ora-vid-box" style="position:relative; height:230px; background:#093268; overflow:hidden;">
-        <img src="${ytThumb}" alt="${code} 작동 영상 썸네일" style="width:100%; height:100%; object-fit:cover; opacity:0.9; display:block;">
-        <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(9,50,104,0.24);">
-          <div style="width:52px; height:52px; border-radius:9999px; background:#093268; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid #ffffff;">▶</div>
-        </div>
+    <div style="max-width:788px; margin:0 auto 22px auto; background:#ffffff; border:1px solid #dce6f2; border-radius:6px; overflow:hidden;">
+      <div style="position:relative; width:100%; aspect-ratio:16 / 9; background:#093268;">
+        <iframe src="https://www.youtube.com/embed/${ytId}?rel=0" title="${code} 현장 작동 영상" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
       </div>
-      <div style="padding:22px 24px; text-align:left;">
-        <div style="font-size:12px; font-weight:800; color:${themePrimary}; margin-bottom:6px;">현장 작동 영상</div>
-        <div style="font-size:18px; font-weight:800; color:#0f172a; line-height:1.4; margin-bottom:10px;">${code} 실제 구동 및 제동 확인</div>
-        <div style="font-size:13.5px; color:#334155; line-height:1.7;">
-          단선 정격 <b>${pullCap}</b> · 복선 <b>${doublePull}</b><br>
-          제동 구조: ${brakeSystem.split('(')[0].trim()}<br>
-          <span style="color:${themePrimary}; font-weight:700; text-decoration:underline;">유튜브 영상 바로 보기 →</span>
-        </div>
+      <div style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #e6eef8; background:#f8fbff;">
+        <div style="font-size:14.5px; font-weight:800; color:#093268;">${code} 현장 작동 영상 (페이지 내 바로 재생)</div>
+        <div style="font-size:13px; color:#334155; font-weight:600;">단선 <b>${pullCap}</b> · 복선 <b>${doublePull}</b></div>
       </div>
-    </a>` : ''}
+    </div>` : ''}
 
     <div class="ora-step4-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; max-width:788px; margin:0 auto;">
       ${steps.map((st, idx) => `
