@@ -335,6 +335,10 @@
         <i class="fa-solid fa-layer-group shrink-0 text-sky-200"></i>
         <span>순차 자동생성</span>
       </button>
+      <button type="button" onclick="syncStudioCloudPages(true)" class="bg-emerald-700/80 hover:bg-emerald-600 border border-emerald-400/50 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg flex items-center gap-1 transition shrink-0 whitespace-nowrap" title="이 PC에서 만든 상세페이지를 서버에 올려 폰·아부지 뷰어와 동기화">
+        <i class="fa-solid fa-cloud-arrow-up shrink-0 text-emerald-200"></i>
+        <span>클라우드 동기화</span>
+      </button>
     </div>
 
     <!-- 우측: 프리뷰 모드 & 내보내기 도구 -->
@@ -7568,7 +7572,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       } catch (_) {}
     }
 
-    async function syncStudioCloudPages() {
+    async function syncStudioCloudPages(showFeedback = false) {
       try {
         const origin = getStudioCloudOrigin();
         // 1) 기존 PC 로컬에 저장되어 있던 AI 제작완료본이 있으면 클라우드로 자동 백업 업로드
@@ -7577,8 +7581,9 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
           const cached = loadAiProductCache(c);
           if (cached && cached._aiGenerated === true) localBuilt[c] = cached;
         }
-        if (Object.keys(localBuilt).length > 0) {
-          fetch(origin + '/api/public/studio-pages', {
+        const localKeys = Object.keys(localBuilt);
+        if (localKeys.length > 0) {
+          await fetch(origin + '/api/public/studio-pages', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ pages: localBuilt })
@@ -7599,7 +7604,8 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
             merged++;
           }
         }
-        if (merged > 0 || Object.keys(remotePages).length > 0) {
+        const totalRemote = Object.keys(remotePages).length;
+        if (merged > 0 || totalRemote > 0) {
           updateErpCategoryTabCounts();
           populateQuickModelSelector();
           if (typeof syncBossViewerModelOptions === 'function') syncBossViewerModelOptions();
@@ -7617,7 +7623,12 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
             }
           }
         }
-      } catch (_) {}
+        if (showFeedback || localKeys.length > 0) {
+          showToast(`☁️ 클라우드 동기화 완료 (서버 저장 ${totalRemote}종 · PC ${localKeys.length}종)`);
+        }
+      } catch (_) {
+        if (showFeedback) showToast('클라우드 동기화 중 일시적인 네트워크 오류가 발생했습니다.');
+      }
     }
 
     function loadAiProductCache(code) {
