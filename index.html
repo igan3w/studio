@@ -3565,12 +3565,26 @@
       const sel = document.getElementById('quickModelSel');
       if (!sel) return;
 
+      const allCatalog = window.ORA_ERP_CATALOG || [];
+      const builtCodes = getAllAiBuiltCodes();
+      let html = '';
+      if (builtCodes.length) {
+        html += '<optgroup label="✅ AI 제작완료 (' + builtCodes.length + '종)">';
+        builtCodes.forEach(c => {
+          const item = OFFICIAL_ASSETS[c] || allCatalog.find(x => x.code === c);
+          const nm = item ? String(item.name || c).split('(')[0].trim() : c;
+          html += '<option value="' + c + '">[완료] ' + c + ' - ' + nm + '</option>';
+        });
+        html += '</optgroup>';
+      }
+
       const flagships = ['PCW-5000', 'PCW-5000HS', 'PCW-4000', 'PCW-3000', 'VF-150', 'VF-80', 'DV-9000', 'DV-12000', 'HV-10000', 'DU-200', 'DU-250', 'CWG-1050', 'KD-100', 'PCW-3000LI', 'APW-6000', 'PCW-4500'];
-      let html = '<optgroup label="🏆 공식 수입 플래그십 (전용 고화질 실사 완비)">';
+      html += '<optgroup label="🏆 주력 라인업">';
       flagships.forEach(c => {
         const item = OFFICIAL_ASSETS[c];
         if (item) {
-          html += '<option value="' + c + '">' + c + ' - ' + item.name.split('(')[0] + '</option>';
+          const tag = isProductAiBuilt(c) ? '[완료] ' : '[미제작] ';
+          html += '<option value="' + c + '">' + tag + c + ' - ' + item.name.split('(')[0] + '</option>';
         }
       });
       html += '</optgroup>';
@@ -3579,11 +3593,12 @@
       const catIcons = { '엔진윈치': '🌲', '미니/특수윈치': '⚡', '전동윈치': '🏗️', '호이스트': '🪝', '수동/DC/유압윈치': '⛓️', '수동하역제품': '📦', '운반하역유압': '🚜' };
 
       categories.forEach(cat => {
-        const items = (window.ORA_ERP_CATALOG || []).filter(x => x.cat === cat && !flagships.includes(x.code));
+        const items = allCatalog.filter(x => x.cat === cat && !flagships.includes(x.code));
         if (items.length > 0) {
           html += '<optgroup label="' + (catIcons[cat] || '•') + ' ' + cat + ' (' + items.length + '종)">';
           items.forEach(it => {
-            html += '<option value="' + it.code + '">' + it.code + ' (' + (it.cap || '') + ' / ' + it.name.split('(')[0].trim() + ')</option>';
+            const tag = isProductAiBuilt(it.code) ? '[완료] ' : '';
+            html += '<option value="' + it.code + '">' + tag + it.code + ' (' + (it.cap || '') + ' / ' + it.name.split('(')[0].trim() + ')</option>';
           });
           html += '</optgroup>';
         }
@@ -3639,7 +3654,11 @@
       currentErpSearchQuery = (query || '').trim().toLowerCase();
       let list = window.ORA_ERP_CATALOG || [];
 
-      if (currentErpFilterCat !== 'ALL') {
+      if (currentErpFilterCat === 'BUILT') {
+        list = list.filter(it => isProductAiBuilt(it.code));
+      } else if (currentErpFilterCat === 'UNBUILT') {
+        list = list.filter(it => !isProductAiBuilt(it.code));
+      } else if (currentErpFilterCat !== 'ALL') {
         list = list.filter(it => it.cat === currentErpFilterCat);
       }
 
@@ -3666,19 +3685,23 @@
       if (!container) return;
 
       if (!items || items.length === 0) {
-        container.innerHTML = '<div class="p-16 text-center text-slate-500"><i class="fa-solid fa-boxes-packing text-4xl mb-3 text-slate-600"></i><div class="text-sm font-bold">검색 조건에 일치하는 품목이 없습니다.</div></div>';
+        container.innerHTML = '<div class="p-16 text-center text-slate-500"><i class="fa-solid fa-boxes-packing text-4xl mb-3 text-slate-600"></i><div class="text-sm font-bold">조건에 맞는 품목이 없습니다.</div></div>';
         return;
       }
 
       container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">' + items.map(item => {
         const isOfficial = Boolean(OFFICIAL_ASSETS[item.code]);
         const isEngine = item.cat === '엔진윈치';
+        const isBuilt = isProductAiBuilt(item.code);
         const isSelected = curProduct && curProduct.code === item.code;
         const imgSrc = OFFICIAL_ASSETS[item.code]?.images?.mainClear || item.img || 'ora_assets/ora_logo.png';
         const priceText = item.price ? Number(item.price).toLocaleString() + '원' : '상담문의';
 
-        const borderCls = isSelected ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-slate-800 hover:border-indigo-500';
+        const borderCls = isSelected ? 'border-amber-500 ring-2 ring-amber-500/30' : (isBuilt ? 'border-emerald-600/60 hover:border-emerald-400' : 'border-slate-800 hover:border-indigo-500');
         const badgeCls = isOfficial ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : (isEngine ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-blue-500/20 text-blue-300 border border-blue-500/30');
+        const statusBadge = isBuilt
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-600/25 text-emerald-300 border border-emerald-500/50">✓ 제작완료</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">미제작</span>';
 
         return '<div class="bg-slate-900 border ' + borderCls + ' rounded-xl p-3.5 flex flex-col justify-between transition group hover:shadow-lg hover:shadow-indigo-950/40">' +
           '<div>' +
@@ -3688,10 +3711,10 @@
               '</div>' +
               '<div class="flex-1 min-w-0">' +
                 '<div class="flex items-center gap-1.5 flex-wrap mb-1">' +
+                  statusBadge +
                   '<span class="px-1.5 py-0.5 rounded text-[10px] font-black ' + badgeCls + '">' +
-                    (isOfficial ? '★ 공식 플래그십' : item.cat) +
+                    (isOfficial ? '주력' : item.cat) +
                   '</span>' +
-                  '<span class="text-slate-400 text-[10px] truncate max-w-[120px]">' + (item.series || '') + '</span>' +
                 '</div>' +
                 '<h4 class="text-white font-black text-sm truncate group-hover:text-amber-400 transition" title="' + item.code + '">' + item.code + '</h4>' +
                 '<p class="text-slate-400 text-[11px] truncate" title="' + item.name + '">' + item.name + '</p>' +
@@ -3740,13 +3763,19 @@
 
     function updateErpCategoryTabCounts() {
       const list = window.ORA_ERP_CATALOG || [];
+      let builtCount = 0;
       const counts = { ALL: list.length };
       for (const it of list) {
         const k = it.cat || '전동윈치';
         counts[k] = (counts[k] || 0) + 1;
+        if (isProductAiBuilt(it.code)) builtCount++;
       }
+      counts.BUILT = builtCount;
+      counts.UNBUILT = list.length - builtCount;
       const labelMap = {
         ALL: '전체',
+        BUILT: '✓ 제작완료',
+        UNBUILT: '미제작',
         '엔진윈치': '🌲 엔진/배터리',
         '미니/특수윈치': '⚡ 미니/특수윈치',
         '전동윈치': '🏗️ 전동윈치',
@@ -7303,10 +7332,13 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
   "b2bNotice": "전자세금계산서 100% 당일 발행 · 관공서 나라장터/수의계약 견적 즉시 지원 (1600-5157 / 02-2266-0989)"
 }`;
           let res = null;
-          if (window.location.protocol.startsWith('http') && !isStaticWebHost()) {
-            updateProgress(45, `2단계: [${chosenModel}] 초안 작성 → 검수 패스(제원 대조·과장 제거·중복 정리) 진행 중... 1~3분 걸릴 수 있습니다`);
+          const proxyOrigin = (window.location.protocol.startsWith('http') && !isStaticWebHost())
+            ? ''
+            : 'https://oratech-manager.onrender.com';
+          if (window.location.protocol.startsWith('http')) {
+            updateProgress(35, `2단계: [${chosenModel}] 제조사 공식홈·스마트스토어·판매페이지·유튜브 실시간 웹 리서치 + 원고 작성·검수 중...`);
             try {
-              const proxyResp = await fetch('/api/generate', {
+              const proxyResp = await fetch(proxyOrigin + '/api/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -7321,6 +7353,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
                   prompt: prompt,
                   imageBase64: visionImageObj ? visionImageObj.base64 : undefined,
                   imageMimeType: visionImageObj ? visionImageObj.mimeType : undefined,
+                  webResearch: true,
                   refine: true
                 })
               });
@@ -7332,20 +7365,50 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
                   tokens: proxyData.tokens,
                   passes: proxyData.passes || 1,
                   pass2Warning: proxyData.pass2Warning || null,
+                  researchUsed: Boolean(proxyData.researchUsed),
+                  researchSources: Array.isArray(proxyData.researchSources) ? proxyData.researchSources : [],
                   fallbackErrors: proxyData.fallbackErrors || [],
-                  isPaid: true
+                  isPaid: ['gemini-4-carbon', 'gemini-2.5-pro'].includes(proxyData.model || chosenModel)
                 };
               } else if (proxyData.error) {
                 window.oraLastProxyError = proxyData.error;
-                appendChat('ai', `⚠️ <b>서버 경유 생성 실패 원인:</b> ${String(proxyData.error).replace(/</g, '&lt;').slice(0, 400)}<br>브라우저 직접 호출로 한 번 더 시도합니다.`);
+                appendChat('ai', `⚠️ <b>서버 경유 생성 실패 원인:</b> ${String(proxyData.error).replace(/</g, '&lt;').slice(0, 400)}`);
               }
             } catch (proxyErr) {
-              console.warn('Local proxy call failed:', proxyErr);
+              console.warn('Proxy call failed:', proxyErr);
             }
           }
 
           if (!res && apiKey) {
-            res = await callGeminiApi(prompt, apiKey, chosenModel, visionImageObj);
+            updateProgress(50, `2단계(직통): [${chosenModel}] 제조사·스토어·유튜브 웹 검색 리서치 후 원고 작성 중...`);
+            let directPrompt = prompt;
+            let directSources = [];
+            try {
+              const rUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`;
+              const rResp = await fetch(rUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: `[${curProduct.code}] ${curProduct.name}에 대해 제조사 공식 홈페이지 제원, 네이버 스마트스토어·판매 페이지 구성품/문의사항, 유튜브 현장 시연·리뷰 내용을 Google 검색으로 조사해 실제 팩트만 10줄 이내로 요약하세요.` }] }],
+                  tools: [{ google_search: {} }],
+                  generationConfig: { temperature: 0.2 }
+                })
+              });
+              if (rResp.ok) {
+                const rJson = await rResp.json();
+                const rText = (rJson?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+                const chunks = rJson?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+                directSources = chunks.map(c => ({ title: c.web?.title || '', uri: c.web?.uri || '' })).filter(s => s.uri).slice(0, 8);
+                if (rText) {
+                  directPrompt = `${prompt}\n\n[실시간 웹 리서치 결과 — 제조사·스마트스토어·판매페이지·유튜브]\n${rText}`;
+                }
+              }
+            } catch (_) {}
+            res = await callGeminiApi(directPrompt, apiKey, chosenModel, visionImageObj);
+            if (res) {
+              res.researchUsed = directPrompt !== prompt;
+              res.researchSources = directSources;
+            }
           }
 
           if (res && res.data) {
@@ -7353,7 +7416,16 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
             usedModelName = res.usedModel;
             tokenCount = res.tokens || 0;
             isActuallyPaid = res.isPaid;
-            window.oraLastGenMeta = { requested: chosenModel, used: res.usedModel, passes: res.passes || 1, pass2Warning: res.pass2Warning || null, visionUsed: Boolean(visionImageObj), fallbackErrors: res.fallbackErrors || [] };
+            window.oraLastGenMeta = {
+              requested: chosenModel,
+              used: res.usedModel,
+              passes: res.passes || 1,
+              pass2Warning: res.pass2Warning || null,
+              researchUsed: Boolean(res.researchUsed),
+              researchSources: res.researchSources || [],
+              visionUsed: Boolean(visionImageObj),
+              fallbackErrors: res.fallbackErrors || []
+            };
           }
         } catch (err) {
           console.error('Gemini API Error:', err);
@@ -7390,10 +7462,22 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       if (aiData.customFaq && Array.isArray(aiData.customFaq)) curProduct.customFaq = aiData.customFaq;
       if (aiData.b2bNotice) curProduct.b2bNotice = aiData.b2bNotice;
 
-      // 모델별 자동 저장 (다른 모델 전환 후 다시 돌아와도 AI 생성 결과 유지)
-      saveAiProductCache(curProduct.code, curProduct);
+      // 실제 AI 토큰 응답이 성공했을 때만 "제작완료"로 저장 (로컬 템플릿 폴백은 가짜 저장 금지!)
+      const isRealAiSuccess = tokenCount > 0;
+      if (isRealAiSuccess) {
+        saveAiProductCache(curProduct.code, curProduct, {
+          aiGenerated: true,
+          model: usedModelName,
+          tokens: tokenCount,
+          researchUsed: Boolean(window.oraLastGenMeta && window.oraLastGenMeta.researchUsed),
+          researchSources: (window.oraLastGenMeta && window.oraLastGenMeta.researchSources) || []
+        });
+        updateErpCategoryTabCounts();
+        populateQuickModelSelector();
+        if (typeof syncBossViewerModelOptions === 'function') syncBossViewerModelOptions();
+      }
 
-      updateProgress(100, `4단계: 마스터피스 완성! (${usedModelName})`);
+      updateProgress(100, isRealAiSuccess ? `4단계: AI 리서치·상세페이지 완성! (${usedModelName})` : 'AI 호출 실패 — 기본 템플릿만 임시 표시 (미제작 유지)');
 
       await new Promise(resolve => {
         setTimeout(() => {
@@ -7401,30 +7485,37 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
           renderMasterpieceHtml();
           updateFormFields();
 
-          if (tokenCount > 0) {
+          if (isRealAiSuccess) {
+            const srcList = (window.oraLastGenMeta && window.oraLastGenMeta.researchSources) || [];
             if (modelDisp) {
-              modelDisp.innerHTML = `<i class="fa-solid fa-coins text-amber-400"></i> 토큰: <b>${tokenCount.toLocaleString()}</b> (${isActuallyPaid ? '유료 과금 반영' : '무료 티어'})`;
+              modelDisp.innerHTML = `<i class="fa-solid fa-coins text-amber-400"></i> 토큰: <b>${tokenCount.toLocaleString()}</b> (${isActuallyPaid ? '유료' : '무료'})`;
             }
-            appendChat('ai', `🚀 <b>[${usedModelName}] 상세페이지 생성 & 검수 완료!</b><br>
-• 총 토큰 소비: <b>${tokenCount.toLocaleString()} tokens</b> (${isActuallyPaid ? '<span class="text-amber-400 font-bold">유료 크레딧 반영</span>' : '<span class="text-emerald-400 font-bold">정상 처리</span>'})<br>
-• 제품: <b>[${curProduct.code}] ${curProduct.name}</b>${(window.oraLastGenMeta && window.oraLastGenMeta.visionUsed) ? ' <span class="text-sky-300 font-bold">(실물 사진 비전 분석 반영)</span>' : ''}<br>
-• 실제 응답 모델: <b>${usedModelName}</b>${(window.oraLastGenMeta && window.oraLastGenMeta.used !== chosenModel) ? ` <span class="text-amber-400">(선택한 ${chosenModel} 대체됨)</span>` : ''}<br>
-• 생성 방식: ${(window.oraLastGenMeta && window.oraLastGenMeta.passes === 2) ? '초안 작성 → 검수 패스 2단계' : '1단계 생성'}`);
+            appendChat('ai', `🚀 <b>[${usedModelName}] 웹 리서치 기반 상세페이지 제작완료!</b><br>
+• 총 토큰 소비: <b>${tokenCount.toLocaleString()} tokens</b> (${isActuallyPaid ? '<span class="text-amber-400 font-bold">유료</span>' : '<span class="text-emerald-400 font-bold">무료 티어</span>'})<br>
+• 실시간 웹 조사: ${window.oraLastGenMeta?.researchUsed ? `<span class="text-emerald-300 font-bold">제조사·스토어·유튜브 조사 완료 (참고 출처 ${srcList.length}건)</span>` : '<span class="text-slate-400">제원 기반 생성</span>'}<br>
+• 제품: <b>[${curProduct.code}] ${curProduct.name}</b> — <b>제작완료 목록 및 아부지 뷰어에 자동 등록됨</b>`);
           } else {
-            appendChat('ai', `🎉 <b>[${curProduct.code}] 상세페이지 생성 완료!</b>`);
+            appendChat('ai', `⚠️ <b>[${curProduct.code}] AI 호출 실패:</b> API 키 또는 서버 연결 오류로 기본 템플릿만 임시 표시되었습니다. (<b>미제작 상태 유지</b>)`);
           }
 
-          if (!window._oraBatchRunning) showToast(`[${curProduct.code}] 상세페이지 완성 및 자동 저장!`);
+          if (!window._oraBatchRunning) showToast(isRealAiSuccess ? `[${curProduct.code}] AI 리서치 제작완료 및 저장!` : `[${curProduct.code}] AI 호출 실패 (미제작 유지)`);
           btn.disabled = false;
           btn.classList.remove('opacity-50');
           resolve();
         }, 350);
       });
-      return { ok: true, code: curProduct.code, tokens: tokenCount, model: usedModelName };
+      return {
+        ok: isRealAiSuccess,
+        code: curProduct.code,
+        tokens: tokenCount,
+        model: usedModelName,
+        researchUsed: Boolean(window.oraLastGenMeta && window.oraLastGenMeta.researchUsed),
+        researchSourcesCount: ((window.oraLastGenMeta && window.oraLastGenMeta.researchSources) || []).length
+      };
     }
 
     // ==================== 모델별 AI 생성 결과 자동 저장/복원 + 순차 자동생성 큐 ====================
-    function saveAiProductCache(code, prod) {
+    function saveAiProductCache(code, prod, meta = {}) {
       if (!code || !prod) return;
       try {
         const snap = {
@@ -7439,6 +7530,11 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
           packages: prod.packages,
           customFaq: prod.customFaq,
           b2bNotice: prod.b2bNotice,
+          _aiGenerated: Boolean(meta.aiGenerated),
+          _model: meta.model || '',
+          _tokens: Number(meta.tokens || 0),
+          _researchUsed: Boolean(meta.researchUsed),
+          _researchSources: Array.isArray(meta.researchSources) ? meta.researchSources : [],
           _savedAt: Date.now()
         };
         safeStorage.setItem('ora_ai_saved_v1_' + code, JSON.stringify(snap));
@@ -7449,10 +7545,33 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       if (!code) return null;
       try {
         const raw = safeStorage.getItem('ora_ai_saved_v1_' + code);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        // 실제 AI 토큰으로 제작된 항목(_aiGenerated === true)만 유효 제작완료로 인정
+        return (parsed && parsed._aiGenerated === true) ? parsed : null;
       } catch (_) {
         return null;
       }
+    }
+
+    function isProductAiBuilt(code) {
+      return Boolean(loadAiProductCache(code));
+    }
+
+    function getAllAiBuiltCodes() {
+      const seen = new Set();
+      const out = [];
+      const all = [
+        ...Object.keys(OFFICIAL_ASSETS || {}),
+        ...(window.ORA_ERP_CATALOG || []).map(x => x.code)
+      ];
+      for (const c of all) {
+        if (c && !seen.has(c) && isProductAiBuilt(c)) {
+          seen.add(c);
+          out.push(c);
+        }
+      }
+      return out;
     }
 
     const BATCH_CANDIDATES = [
@@ -7665,13 +7784,17 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
           try {
             const res = await runGeminiMasterpieceGenerator();
             const t = Number(res?.tokens || 0);
+            if (!res?.ok || t <= 0) {
+              throw new Error(window.oraLastProxyError || 'AI 응답 실패 (미제작 유지)');
+            }
             totalTokens += t;
             doneCount++;
             remaining = remaining.filter(x => x !== code);
             saveBatchQueue(remaining);
             success = true;
             if (logEl) {
-              logEl.innerHTML += `<div class="text-emerald-400">✓ ${code} 완료·자동저장 (${t ? t.toLocaleString() + ' 토큰 · ' + (res?.model || '') : '템플릿 반영'})</div>`;
+              const rBadge = res.researchUsed ? ` · 웹조사 ${res.researchSourcesCount || 0}곳` : '';
+              logEl.innerHTML += `<div class="text-emerald-400">✓ ${code} AI 제작완료 (${t.toLocaleString()} 토큰 · ${res.model || ''}${rBadge})</div>`;
               logEl.scrollTop = logEl.scrollHeight;
             }
             break;
@@ -9779,11 +9902,24 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
     }
 
     function syncBossViewerModelOptions() {
-      const src = document.getElementById('quickModelSel');
       const dst = document.getElementById('bossViewerModelSel');
-      if (!src || !dst) return;
-      dst.innerHTML = src.innerHTML;
-      if (curProduct && curProduct.code) dst.value = curProduct.code;
+      if (!dst) return;
+      const builtCodes = getAllAiBuiltCodes();
+      const allCatalog = window.ORA_ERP_CATALOG || [];
+      if (!builtCodes.length) {
+        dst.innerHTML = '<option value="">아직 AI 제작완료된 제품이 없습니다 (편집모드에서 생성 필요)</option>';
+        return;
+      }
+      dst.innerHTML = builtCodes.map(c => {
+        const item = OFFICIAL_ASSETS[c] || allCatalog.find(x => x.code === c);
+        const nm = item ? String(item.name || c).split('(')[0].trim() : c;
+        return `<option value="${c}">[제작완료] ${c} - ${nm}</option>`;
+      }).join('');
+      if (curProduct && curProduct.code && builtCodes.includes(curProduct.code)) {
+        dst.value = curProduct.code;
+      } else {
+        dst.value = builtCodes[0];
+      }
     }
 
     function toggleBossViewerMode(enable) {
@@ -9791,9 +9927,13 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       document.body.classList.toggle('ora-viewer-mode', on);
       if (on) {
         setViewMode('pc');
+        const builtCodes = getAllAiBuiltCodes();
+        if (builtCodes.length && (!curProduct || !builtCodes.includes(curProduct.code))) {
+          loadModel(builtCodes[0]);
+        }
         syncBossViewerModelOptions();
         if (typeof syncAgencySkinUi === 'function') syncAgencySkinUi();
-        showToast('PC 뷰어모드 활성화 — 깔끔하게 상세페이지만 표시합니다.');
+        showToast(builtCodes.length ? `PC 뷰어모드 활성화 — 제작완료 ${builtCodes.length}종만 표시합니다.` : '아직 AI 제작완료된 제품이 없습니다. 편집모드에서 먼저 생성해 주세요.');
       } else {
         showToast('스튜디오 편집모드로 돌아왔습니다.');
       }
@@ -12669,7 +12809,9 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 
       <!-- Category Filter Tabs -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" id="erpCategoryTabs">
-        <button type="button" data-cat="ALL" onclick="filterErpCategory('ALL')" class="erp-cat-tab active px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white">전체 (169)</button>
+        <button type="button" data-cat="ALL" onclick="filterErpCategory('ALL')" class="erp-cat-tab active px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-indigo-600 text-white">전체</button>
+        <button type="button" data-cat="BUILT" onclick="filterErpCategory('BUILT')" class="erp-cat-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-800/70">✓ 제작완료 (0)</button>
+        <button type="button" data-cat="UNBUILT" onclick="filterErpCategory('UNBUILT')" class="erp-cat-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700">미제작</button>
         <button type="button" data-cat="엔진윈치" onclick="filterErpCategory('엔진윈치')" class="erp-cat-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700">🌲 엔진/배터리 (12)</button>
         <button type="button" data-cat="미니/특수윈치" onclick="filterErpCategory('미니/특수윈치')" class="erp-cat-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700">⚡ 미니/특수윈치 (41)</button>
         <button type="button" data-cat="전동윈치" onclick="filterErpCategory('전동윈치')" class="erp-cat-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-slate-800 text-slate-300 hover:bg-slate-700">🏗️ 전동윈치 (46)</button>
