@@ -7373,8 +7373,11 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
               } else if (proxyData.error) {
                 window.oraLastProxyError = proxyData.error;
                 appendChat('ai', `⚠️ <b>서버 경유 생성 실패 원인:</b> ${String(proxyData.error).replace(/</g, '&lt;').slice(0, 400)}`);
+              } else if (!proxyResp.ok) {
+                window.oraLastProxyError = `서버 HTTP ${proxyResp.status}`;
               }
             } catch (proxyErr) {
+              window.oraLastProxyError = proxyErr.message || '서버 연결 실패';
               console.warn('Proxy call failed:', proxyErr);
             }
           }
@@ -7782,10 +7785,15 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         let hitDailyLimit = false;
         for (let attempt = 1; attempt <= 2; attempt++) {
           try {
+            window.oraLastProxyError = '';
             const res = await runGeminiMasterpieceGenerator();
             const t = Number(res?.tokens || 0);
             if (!res?.ok || t <= 0) {
-              throw new Error(window.oraLastProxyError || 'AI 응답 실패 (미제작 유지)');
+              const rawErr = String(window.oraLastProxyError || 'AI 응답 실패 (미제작 유지)');
+              if (/402|prepayment|depleted/i.test(rawErr)) {
+                throw new Error('크레딧 소진(402): 상단 [Gemini 키] 칸에 무료 AIza 키를 입력하거나 AI Studio 크레딧을 충전해 주세요.');
+              }
+              throw new Error(rawErr);
             }
             totalTokens += t;
             doneCount++;
