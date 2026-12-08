@@ -4278,6 +4278,9 @@
           toggleBossViewerMode(true);
         }
       } catch (e) {}
+      try {
+        if (typeof syncStudioCloudPages === 'function') syncStudioCloudPages();
+      } catch (e) {}
 
       // 직통 생성기(ora_direct_ai.ps1) 최신 생성 결과 자동 연동
       try {
@@ -7542,6 +7545,78 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
           _savedAt: Date.now()
         };
         safeStorage.setItem('ora_ai_saved_v1_' + code, JSON.stringify(snap));
+        if (snap._aiGenerated) {
+          pushStudioPageToCloud(code, snap);
+        }
+      } catch (_) {}
+    }
+
+    function getStudioCloudOrigin() {
+      return (window.location.protocol.startsWith('http') && !isStaticWebHost())
+        ? ''
+        : 'https://oratech-manager.onrender.com';
+    }
+
+    async function pushStudioPageToCloud(code, snap) {
+      if (!code || !snap || snap._aiGenerated !== true) return;
+      try {
+        await fetch(getStudioCloudOrigin() + '/api/public/studio-pages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, snap })
+        });
+      } catch (_) {}
+    }
+
+    async function syncStudioCloudPages() {
+      try {
+        const origin = getStudioCloudOrigin();
+        // 1) 기존 PC 로컬에 저장되어 있던 AI 제작완료본이 있으면 클라우드로 자동 백업 업로드
+        const localBuilt = {};
+        for (const c of getAllAiBuiltCodes()) {
+          const cached = loadAiProductCache(c);
+          if (cached && cached._aiGenerated === true) localBuilt[c] = cached;
+        }
+        if (Object.keys(localBuilt).length > 0) {
+          fetch(origin + '/api/public/studio-pages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pages: localBuilt })
+          }).catch(() => {});
+        }
+
+        // 2) 클라우드에서 전체 제작완료본을 받아와 모바일/다른 기기 로컬에 병합
+        const res = await fetch(origin + '/api/public/studio-pages', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        const remotePages = (data && data.pages && typeof data.pages === 'object') ? data.pages : {};
+        let merged = 0;
+        for (const [code, snap] of Object.entries(remotePages)) {
+          if (!snap || snap._aiGenerated !== true) continue;
+          const local = loadAiProductCache(code);
+          if (!local || Number(snap._savedAt || 0) > Number(local._savedAt || 0)) {
+            safeStorage.setItem('ora_ai_saved_v1_' + code, JSON.stringify(snap));
+            merged++;
+          }
+        }
+        if (merged > 0 || Object.keys(remotePages).length > 0) {
+          updateErpCategoryTabCounts();
+          populateQuickModelSelector();
+          if (typeof syncBossViewerModelOptions === 'function') syncBossViewerModelOptions();
+          if (curProduct && curProduct.code && remotePages[curProduct.code]) {
+            window._oraSilentModelLoad = true;
+            loadModel(curProduct.code);
+            window._oraSilentModelLoad = false;
+          } else if (document.body.classList.contains('ora-viewer-mode')) {
+            const built = getAllAiBuiltCodes();
+            if (built.length) {
+              window._oraSilentModelLoad = true;
+              loadModel(built[0]);
+              window._oraSilentModelLoad = false;
+              syncBossViewerModelOptions();
+            }
+          }
+        }
       } catch (_) {}
     }
 
