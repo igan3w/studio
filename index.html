@@ -5584,111 +5584,6 @@
 
   ${typeof buildPowerAndCableSpecHtml === "function" ? buildPowerAndCableSpecHtml(code, isElectric, isHoist, isBattery, isDocma, isHydraulicOrManual, engine, pullCap, ropeSpec, themePrimary, themeLightBg) : ""}
 
-  <!-- SECTION 11: 기본 구성품 · 호환 부자재 · 3단 추천 구성 -->
-  <div class="ora-sec" style="padding:52px 36px; background:#f7f7f5; border-bottom:1px solid #e4e4e0;">
-    <div class="ora-sec-head" style="text-align:left; max-width:788px; margin:0 auto 26px auto;">
-      <div style="color:${themePrimary}; font-size:11.5px; font-weight:700; letter-spacing:0.06em; margin-bottom:6px;">
-        07 · 출고 구성 및 옵션
-      </div>
-      <h2 class="ora-h2" style="font-size:23px; font-weight:800; color:#141414; margin:0 0 6px 0;">
-        ${code} 호환 부자재 및 현장별 추천 구성
-      </h2>
-      <p class="ora-sec-desc" style="font-size:13px; color:#71717a; margin:0;">
-        현장 작업 거리와 하중 조건에 맞춰 필요한 구성만 선택하실 수 있습니다.
-      </p>
-    </div>
-
-    ${modelBasicKitImg ? `
-    <div class="ora-box-pad" style="background:#ffffff; border-radius:4px; border:1px solid #e4e4e0; padding:20px 22px; max-width:788px; margin:0 auto 20px auto; text-align:left;">
-      <div class="ora-flex-between" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #ecece8; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:14.5px; font-weight:800; color:#141414;">${code} 본체 기본 출고 구성품</span>
-        <span style="font-size:12px; font-weight:600; color:#52525b;">${code} 본체 + 2.5m 폴리에스터 슬링(PCA-1260) 기본 포함</span>
-      </div>
-      <img src="${modelBasicKitImg}" alt="${code} 기본 구성품" style="width:100%; max-height:220px; object-fit:contain; display:block; margin:0 auto;">
-    </div>` : ''}
-
-    ${isPortableWinchCo ? `
-    <div class="ora-acc-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; max-width:788px; margin:0 auto 20px auto;">
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/pulley_hc_lf16.jpg" alt="PCA-1274 스윙 도르래" style="width:100%; height:170px; object-fit:contain; background:#fafaf8; display:block; padding:12px;">
-        <div style="padding:12px 16px; border-top:1px solid #ecece8;">
-          <div style="font-size:11px; font-weight:700; color:${themePrimary};">PCA-1274 / 1275</div>
-          <div style="font-size:14px; font-weight:800; color:#141414; margin:2px 0 4px 0;">측면 개폐식 스윙 도르래</div>
-          <p style="font-size:12px; color:#52525b; margin:0; line-height:1.5;">로프 중간에 걸어 견인력을 2배(${doublePull})로 확장</p>
-        </div>
-      </div>
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/clean_rope_spool.jpg" alt="PCA-1205M 전용 저신율 로프" style="width:100%; height:170px; object-fit:contain; background:#fafaf8; display:block; padding:12px;">
-        <div style="padding:12px 16px; border-top:1px solid #ecece8;">
-          <div style="font-size:11px; font-weight:700; color:${themePrimary};">PCA-1205M / 1215M</div>
-          <div style="font-size:14px; font-weight:800; color:#141414; margin:2px 0 4px 0;">저신율 더블브레이드 로프 (50m/100m)</div>
-          <p style="font-size:12px; color:#52525b; margin:0; line-height:1.5;">늘어남과 마찰열 손상을 줄인 캡스턴 전용 로프</p>
-        </div>
-      </div>
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/clean_carabiner.jpg" alt="PCA-1276 안전 카라비너" style="width:100%; height:170px; object-fit:contain; background:#fafaf8; display:block; padding:12px;">
-        <div style="padding:12px 16px; border-top:1px solid #ecece8;">
-          <div style="font-size:11px; font-weight:700; color:${themePrimary};">PCA-1276</div>
-          <div style="font-size:14px; font-weight:800; color:#141414; margin:2px 0 4px 0;">단조 스크류락 카라비너 (25~50kN)</div>
-          <p style="font-size:12px; color:#52525b; margin:0; line-height:1.5;">진동에도 풀리지 않는 나사 잠금식 연결구</p>
-        </div>
-      </div>
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/clean_rope_bag.jpg" alt="PCA-1255 로프 수납백" style="width:100%; height:170px; object-fit:contain; background:#fafaf8; display:block; padding:12px;">
-        <div style="padding:12px 16px; border-top:1px solid #ecece8;">
-          <div style="font-size:11px; font-weight:700; color:${themePrimary};">PCA-1255 / 1256</div>
-          <div style="font-size:14px; font-weight:800; color:#141414; margin:2px 0 4px 0;">전용 로프 수납백</div>
-          <p style="font-size:12px; color:#52525b; margin:0; line-height:1.5;">50~100m 장거리 로프를 꼬임 없이 보관·이동</p>
-        </div>
-      </div>
-    </div>` : ((isElectric || isHoist) && (code.startsWith('DU-') || code.startsWith('CP-')) ? `
-    <div class="ora-acc-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; max-width:788px; margin:0 auto 20px auto;">
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/duke_cp_hook.jpg" alt="360도 스위블 후크" style="width:100%; height:160px; object-fit:contain; background:#fafaf8; display:block; padding:10px;">
-        <div style="padding:12px 14px; border-top:1px solid #ecece8;">
-          <div style="font-size:13.5px; font-weight:800; color:#141414; margin-bottom:3px;">360° 회전 단조 후크</div>
-          <p style="font-size:11.5px; color:#52525b; margin:0; line-height:1.45;">와이어 꼬임 방지 및 이탈 방지 걸쇠</p>
-        </div>
-      </div>
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/duke_switch.jpg" alt="비상정지 펜던트 스위치" style="width:100%; height:160px; object-fit:contain; background:#fafaf8; display:block; padding:10px;">
-        <div style="padding:12px 14px; border-top:1px solid #ecece8;">
-          <div style="font-size:13.5px; font-weight:800; color:#141414; margin-bottom:3px;">비상정지 펜던트 스위치</div>
-          <p style="font-size:11.5px; color:#52525b; margin:0; line-height:1.45;">비상 시 즉시 전원을 차단하는 제어 스위치</p>
-        </div>
-      </div>
-      <div class="ora-acc-card" style="background:#ffffff; border-radius:4px; overflow:hidden; border:1px solid #e4e4e0;">
-        <img src="ora_assets/duke_motor.jpg" alt="순동 권선 방열 모터" style="width:100%; height:160px; object-fit:contain; background:#fafaf8; display:block; padding:10px;">
-        <div style="padding:12px 14px; border-top:1px solid #ecece8;">
-          <div style="font-size:13.5px; font-weight:800; color:#141414; margin-bottom:3px;">순동 권선 방열 모터</div>
-          <p style="font-size:11.5px; color:#52525b; margin:0; line-height:1.45;">알루미늄 냉각 핀 구조로 발열 억제</p>
-        </div>
-      </div>
-    </div>` : '')}
-
-    <!-- 3단 추천 구성 카드 -->
-    <div class="ora-grid-3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; max-width:788px; margin:0 auto; text-align:left;">
-      ${packages.map((pkg, idx) => `
-      <div class="ora-box-pad" style="background:#ffffff; border-radius:4px; padding:22px 18px; border:1px solid #e4e4e0; border-top:${idx === 1 ? `2.5px solid ${themePrimary}` : '1.5px solid #a1a1aa'}; display:flex; flex-direction:column; justify-content:space-between; text-align:left;">
-        <div>
-          <div style="font-size:11px; font-weight:700; color:${idx === 1 ? themePrimary : '#71717a'}; letter-spacing:0.04em; margin-bottom:8px;">
-            ${pkg.badge || ('OPTION 0' + (idx + 1))}
-          </div>
-          <div style="font-size:15px; font-weight:800; color:#141414; margin-bottom:8px; line-height:1.4;">
-            ${pkg.name}
-          </div>
-          <p style="font-size:12.5px; color:#52525b; margin:0 0 16px 0; line-height:1.6;">
-            ${pkg.desc}
-          </p>
-        </div>
-        <div style="padding-top:12px; border-top:1px solid #ecece8; display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:11.5px; font-weight:600; color:#71717a;">구성 기준</span>
-          <span style="font-size:14px; font-weight:800; color:${idx === 1 ? themePrimary : '#141414'};">${pkg.extraPrice || '기본 구성'}</span>
-        </div>
-      </div>`).join('')}
-    </div>
-  </div>
-
   ${densityMode === 'full' ? `
   <!-- SECTION 12: 현장 5단계 작업 순서 -->` : `
   ${densityMode === 'standard' ? `
@@ -9337,20 +9232,6 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
               </div>
             </div>`).join('')}
           </div>` : ''}
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
-            ${ctx.packages.map((pkg, idx) => `
-            <div style="background:${idx === 1 ? pal.soft : '#FFFFFF'};border:${idx === 1 ? '2px solid ' + pal.primary : '1px solid #CBD5E1'};border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between;">
-              <div>
-                <span style="display:inline-block;background:${idx === 1 ? pal.primary : '#0F172A'};color:#FFFFFF;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;margin-bottom:8px;">${escPosterHtml(pkg.badge)}</span>
-                <div style="font-size:15px;font-weight:900;color:#0F172A;margin-bottom:6px;line-height:1.35;">${escPosterHtml(pkg.name)}</div>
-                <div style="font-size:12.5px;color:#475569;line-height:1.55;margin-bottom:14px;">${escPosterHtml(pkg.desc)}</div>
-              </div>
-              <div style="padding-top:10px;border-top:1px dashed #CBD5E1;display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:11.5px;font-weight:700;color:#64748B;">옵션 구성가</span>
-                <span style="font-size:14.5px;font-weight:900;color:${idx === 1 ? pal.primary : '#0F172A'};">${escPosterHtml(pkg.extraPrice)}</span>
-              </div>
-            </div>`).join('')}
-          </div>
         </div>
 
         <!-- BAND 09: CHECKPOINT + FAQ + OFFICIAL WARRANTY FOOTER -->
