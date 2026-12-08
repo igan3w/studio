@@ -4356,6 +4356,9 @@
       renderMasterpieceHtml();
       updateFormFields();
       if (typeof refreshOneMinQuote === 'function') refreshOneMinQuote();
+      if (!curProduct.youtubeUrl && typeof lookupYoutubeForCurrentProduct === 'function') {
+        lookupYoutubeForCurrentProduct(code, curProduct.name);
+      }
       if (!window._oraSilentModelLoad) {
         showToast(cachedAi ? `[${code}] 저장된 AI 상세페이지 복원 완료` : `[${code}] ${curProduct.name} 로드 완료!`);
       }
@@ -7460,6 +7463,41 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         safeStorage.setItem('ora_ai_saved_v1_' + code, JSON.stringify(snap));
         if (snap._aiGenerated) {
           pushStudioPageToCloud(code, snap);
+        }
+      } catch (_) {}
+    }
+
+    window._oraYtLookupCache = window._oraYtLookupCache || {};
+    async function lookupYoutubeForCurrentProduct(code, name) {
+      if (!code) return;
+      if (code in window._oraYtLookupCache) {
+        const hit = window._oraYtLookupCache[code];
+        if (hit && hit.url && curProduct && curProduct.code === code && !curProduct.youtubeUrl) {
+          curProduct.youtubeUrl = hit.url;
+          renderMasterpieceHtml();
+        }
+        return;
+      }
+      try {
+        const origin = getStudioCloudOrigin();
+        const res = await fetch(`${origin}/api/public/youtube-lookup?code=${encodeURIComponent(code)}&name=${encodeURIComponent(name || '')}`);
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        window._oraYtLookupCache[code] = data.video || null;
+        if (data.video && data.video.url && curProduct && curProduct.code === code && !curProduct.youtubeUrl) {
+          curProduct.youtubeUrl = data.video.url;
+          const cached = loadAiProductCache(code);
+          if (cached && cached._aiGenerated) {
+            saveAiProductCache(code, curProduct, {
+              aiGenerated: true,
+              model: cached._model,
+              tokens: cached._tokens,
+              researchUsed: cached._researchUsed,
+              youtubeUrl: data.video.url,
+              researchSources: cached._researchSources
+            });
+          }
+          renderMasterpieceHtml();
         }
       } catch (_) {}
     }
