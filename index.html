@@ -7219,7 +7219,7 @@
 
       const isElectric = curProduct.category?.includes('전동') || curProduct.category?.includes('호이스트') || ['DU-200', 'DU-250', 'KD-100'].includes(curProduct.code);
 
-      if (apiKey || (window.location.protocol.startsWith('http') && !isStaticWebHost())) {
+      if (apiKey || window.location.protocol.startsWith('http')) {
         updateProgress(40, `2단계: [${chosenModel}] ${visionImageObj ? '👁️ 제품 실물 비전 분석 + ' : ''}${isPaidModel ? '플래그십 딥씽킹' : '고속'} 호출 중...`);
         try {
           const isDocmaModel = curProduct.code && curProduct.code.startsWith('VF-');
