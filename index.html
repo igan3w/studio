@@ -7490,11 +7490,12 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
 
           if (isRealAiSuccess) {
             const srcList = (window.oraLastGenMeta && window.oraLastGenMeta.researchSources) || [];
+            const estKrw = estimateStudioTokenKrw(tokenCount, usedModelName);
             if (modelDisp) {
-              modelDisp.innerHTML = `<i class="fa-solid fa-coins text-amber-400"></i> 토큰: <b>${tokenCount.toLocaleString()}</b> (${isActuallyPaid ? '유료' : '무료'})`;
+              modelDisp.innerHTML = `<i class="fa-solid fa-coins text-amber-400"></i> 토큰: <b>${tokenCount.toLocaleString()}</b> (약 ${estKrw.toLocaleString()}원)`;
             }
             appendChat('ai', `🚀 <b>[${usedModelName}] 웹 리서치 기반 상세페이지 제작완료!</b><br>
-• 총 토큰 소비: <b>${tokenCount.toLocaleString()} tokens</b> (${isActuallyPaid ? '<span class="text-amber-400 font-bold">유료</span>' : '<span class="text-emerald-400 font-bold">무료 티어</span>'})<br>
+• 총 토큰·예상 비용: <b>${tokenCount.toLocaleString()} tokens</b> (<span class="text-amber-300 font-bold">약 ${estKrw.toLocaleString()}원</span>)<br>
 • 실시간 웹 조사: ${window.oraLastGenMeta?.researchUsed ? `<span class="text-emerald-300 font-bold">제조사·스토어·유튜브 조사 완료 (참고 출처 ${srcList.length}건)</span>` : '<span class="text-slate-400">제원 기반 생성</span>'}<br>
 • 제품: <b>[${curProduct.code}] ${curProduct.name}</b> — <b>제작완료 목록 및 아부지 뷰어에 자동 등록됨</b>`);
           } else {
@@ -7698,6 +7699,14 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       updateBatchTokenEstimate();
     }
 
+    function estimateStudioTokenKrw(tokens, modelName) {
+      const m = String(modelName || '').toLowerCase();
+      const isPro = m.includes('carbon') || m.includes('pro');
+      // 1달러=1,450원 기준 입력 70%·출력 30% 가중 단가 (hydrogen/flash 약 1.5원/1k토큰, carbon/pro 약 9.1원/1k토큰)
+      const krwPer1k = isPro ? 9.1 : 1.5;
+      return Math.max(1, Math.round((Number(tokens || 0) / 1000) * krwPer1k));
+    }
+
     function updateBatchTokenEstimate() {
       const skipSaved = Boolean(document.getElementById('batchSkipSavedChk')?.checked);
       const checked = Array.from(document.querySelectorAll('.batch-model-chk:checked')).map(c => c.value);
@@ -7708,10 +7717,10 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       if (!checked.length) { el.textContent = '0종 선택'; return; }
       const n = targets.length;
       if (!n) { el.textContent = `${checked.length}종 선택 (모두 생성·저장됨)`; return; }
-      const minTok = (n * 5000).toLocaleString();
-      const maxTok = (n * 7000).toLocaleString();
+      const avgTok = n * 22000;
+      const estKrw = estimateStudioTokenKrw(avgTok, getSelectedAiModel());
       const chunks = Math.ceil(n / 5);
-      el.textContent = `생성 ${n}종${skipped ? ` (스킵 ${skipped})` : ''} · ${chunks}묶음 자동분할 · 약 ${minTok}~${maxTok} 토큰`;
+      el.textContent = `생성 ${n}종${skipped ? ` (스킵 ${skipped})` : ''} · ${chunks}묶음 · 약 ${(avgTok / 1000).toLocaleString()}k 토큰 (약 ${estKrw.toLocaleString()}원)`;
     }
 
     function stopSequentialBatch() {
@@ -7802,7 +7811,8 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
             success = true;
             if (logEl) {
               const rBadge = res.researchUsed ? ` · 웹조사 ${res.researchSourcesCount || 0}곳` : '';
-              logEl.innerHTML += `<div class="text-emerald-400">✓ ${code} AI 제작완료 (${t.toLocaleString()} 토큰 · ${res.model || ''}${rBadge})</div>`;
+              const itemKrw = estimateStudioTokenKrw(t, res.model);
+              logEl.innerHTML += `<div class="text-emerald-400">✓ ${code} AI 제작완료 (${t.toLocaleString()} 토큰 · 약 ${itemKrw.toLocaleString()}원 · ${res.model || ''}${rBadge})</div>`;
               logEl.scrollTop = logEl.scrollHeight;
             }
             break;
@@ -7848,11 +7858,12 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       }
 
       const finalPct = Math.round((doneCount / codes.length) * 100);
+      const totalKrw = estimateStudioTokenKrw(totalTokens, getSelectedAiModel());
       if (bar) bar.style.width = finalPct + '%';
       if (pctEl) pctEl.textContent = finalPct + '%';
       if (txtEl) txtEl.textContent = remaining.length
-        ? `일시정지 (${doneCount}/${codes.length}종 저장 · 남은 ${remaining.length}종 이어서 재개 가능)`
-        : `전체 완료! (${doneCount}/${codes.length}종 저장 · 누적 ${totalTokens.toLocaleString()} 토큰)`;
+        ? `일시정지 (${doneCount}/${codes.length}종 저장 · 누적 ${totalTokens.toLocaleString()} 토큰 · 약 ${totalKrw.toLocaleString()}원 · 남은 ${remaining.length}종 재개 가능)`
+        : `전체 완료! (${doneCount}/${codes.length}종 저장 · 누적 ${totalTokens.toLocaleString()} 토큰 · 약 ${totalKrw.toLocaleString()}원)`;
 
       window._oraBatchRunning = false;
       window._oraBatchStopReq = false;
