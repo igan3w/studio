@@ -1331,9 +1331,9 @@
           <button onclick="setMasterpieceDensity('standard')" data-density-btn="standard" title="표준 밸런스형 (경사각·정품비교 포함)" class="px-1.5 py-0.5 rounded text-[10px] font-black border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400 shrink-0 whitespace-nowrap">⚖️표준</button>
           <button onclick="setMasterpieceDensity('full')" data-density-btn="full" title="관공서·풀스펙 상세형 (전 섹션 포함)" class="px-1.5 py-0.5 rounded text-[10px] font-black border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400 mr-1 shrink-0 whitespace-nowrap">📚풀스펙</button>
           <span class="text-[10px] text-sky-300 font-extrabold mr-0.5 shrink-0 whitespace-nowrap">스타일 비교:</span>
-          <button onclick="setAgencySkin('editorial')" data-skin-chip="editorial" title="① 보쉬·마끼다·현대중공업 톤 — 정돈된 오라테크 블루 카탈로그·제원표형" class="px-2 py-0.5 rounded text-[10.5px] font-black border transition bg-blue-600 text-white border-blue-400 shrink-0 whitespace-nowrap">① 카탈로그형</button>
+          <button onclick="setAgencySkin('editorial')" data-skin-chip="editorial" title="① 보쉬·마끼다·현대중공업 톤 — 정돈된 오라테크 블루 카탈로그·제원표형" class="px-2 py-0.5 rounded text-[10.5px] font-black border transition bg-slate-800 text-slate-200 border-slate-700 hover:border-sky-400 shrink-0 whitespace-nowrap">① 카탈로그형</button>
           <button onclick="setAgencySkin('minimal')" data-skin-chip="minimal" title="② 스틸(STIHL)·허스크바나 톤 — 대형 사진·넓은 여백·미니멀 화보형" class="px-2 py-0.5 rounded text-[10.5px] font-black border transition bg-slate-800 text-slate-200 border-slate-700 hover:border-sky-400 shrink-0 whitespace-nowrap">② 화보·스토리형</button>
-          <button onclick="setAgencySkin('commerce')" data-skin-chip="commerce" title="③ 국내 스마트스토어 대행사 톤 — 딥블루 고대비 배너·수치·비교 강조 커머스형" class="px-2 py-0.5 rounded text-[10.5px] font-black border transition bg-slate-800 text-slate-200 border-slate-700 hover:border-amber-400 shrink-0 whitespace-nowrap">③ 커머스형</button>
+          <button onclick="setAgencySkin('commerce')" data-skin-chip="commerce" title="③ 국내 스마트스토어 대행사 톤 — 딥블루 고대비 배너·수치·비교 강조 커머스형" class="px-2 py-0.5 rounded text-[10.5px] font-black border transition bg-blue-600 text-white border-blue-400 shrink-0 whitespace-nowrap">③ 커머스형</button>
           <button onclick="exportCustomPresetJson()" title="[기능 20] 현재 커스텀 상세페이지 프리셋 JSON 저장" class="ml-1 bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/40 text-indigo-300 px-2 py-0.5 rounded text-[10px] font-bold shrink-0 whitespace-nowrap">💾 저장</button>
         </span>
       </div>
@@ -4266,6 +4266,7 @@
       }
       try {
         setViewMode('pc');
+        if (typeof syncAgencySkinUi === 'function') syncAgencySkinUi();
       } catch (e) {}
       try {
         if (typeof resolveUrlHandoffParams === 'function') {
@@ -10714,14 +10715,14 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       showToast(`${names[key] || key} 섹션이 ${checked ? '켜졌습니다 (ON)' : '숨김 처리되었습니다 (OFF)'}`);
     }
 
-    // [v5.0 에이전시 에디토리얼 디자인 스킨 5종 엔진]
-    window.oraAgencySkin = safeStorage.getItem('ora_agency_skin') || 'editorial';
+    // [v5.0 에이전시 에디토리얼 디자인 스킨 5종 엔진] — 기본: ③ 커머스형
+    window.oraAgencySkin = safeStorage.getItem('ora_agency_skin') || 'commerce';
     if (!['editorial', 'titanium', 'g2b', 'commerce', 'minimal'].includes(window.oraAgencySkin)) {
-      window.oraAgencySkin = 'editorial';
+      window.oraAgencySkin = 'commerce';
     }
 
     function syncAgencySkinUi() {
-      const active = window.oraAgencySkin || 'editorial';
+      const active = window.oraAgencySkin || 'commerce';
       document.querySelectorAll('[data-skin-btn]').forEach(btn => {
         const isMatch = btn.getAttribute('data-skin-btn') === active;
         btn.classList.toggle('border-2', isMatch);
