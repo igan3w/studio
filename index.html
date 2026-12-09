@@ -1391,6 +1391,16 @@
         <button type="button" onclick="selectBatchPreset('none')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400">선택 해제</button>
       </div>
 
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="relative flex-1 min-w-[180px]">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="batchModelSearchInput" type="text" oninput="filterBatchModelGrid()" placeholder="모델코드·품목명 검색 (예: PCW, CWG, 전동윈치, 호이스트)..." class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-lg pl-7 pr-7 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none" />
+          <button type="button" onclick="clearBatchModelSearch()" title="검색어 지우기" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+        <button type="button" onclick="selectVisibleBatchModels(true)" class="px-2.5 py-1.5 rounded-lg bg-sky-700/40 hover:bg-sky-700/60 border border-sky-400/50 text-sky-200 text-[11px] font-bold shrink-0">검색결과 전체선택</button>
+        <span id="batchModelSearchCount" class="text-[11px] text-slate-400 font-mono shrink-0"></span>
+      </div>
+
       <div id="batchModelGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1"></div>
 
       <div class="flex flex-wrap items-center gap-4 text-[11.5px] text-slate-200 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
@@ -7688,13 +7698,16 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
     function openBatchGenModal() {
       const modal = document.getElementById('batchGenModal');
       const grid = document.getElementById('batchModelGrid');
+      const searchEl = document.getElementById('batchModelSearchInput');
       if (!modal || !grid) return;
+      if (searchEl) searchEl.value = '';
       const list = getAllBatchModelList();
       grid.innerHTML = list.map(item => {
         const hasSaved = !!loadAiProductCache(item.code);
         const checked = BATCH_FLAGSHIP.includes(item.code) ? 'checked' : '';
+        const searchKey = `${item.code} ${item.label}`.toLowerCase().replace(/\s+/g, '');
         return `
-          <label class="flex items-start gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 cursor-pointer text-[11px]">
+          <label data-search="${searchKey}" class="batch-model-card flex items-start gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50 cursor-pointer text-[11px]">
             <input type="checkbox" class="batch-model-chk mt-0.5 accent-blue-500" value="${item.code}" ${checked} onchange="updateBatchTokenEstimate()">
             <span class="min-w-0 flex-1">
               <span class="font-mono font-black text-white flex items-center gap-1.5">
@@ -7705,9 +7718,37 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
             </span>
           </label>`;
       }).join('');
+      filterBatchModelGrid();
       refreshBatchResumeBanner();
       updateBatchTokenEstimate();
       modal.classList.remove('hidden');
+    }
+
+    function filterBatchModelGrid() {
+      const q = (document.getElementById('batchModelSearchInput')?.value || '').toLowerCase().replace(/\s+/g, '');
+      const cards = document.querySelectorAll('#batchModelGrid .batch-model-card');
+      let visible = 0;
+      cards.forEach(card => {
+        const hay = card.dataset.search || '';
+        const match = !q || hay.includes(q);
+        card.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      const cntEl = document.getElementById('batchModelSearchCount');
+      if (cntEl) cntEl.textContent = q ? `${visible}/${cards.length}종` : `총 ${cards.length}종`;
+    }
+
+    function clearBatchModelSearch() {
+      const searchEl = document.getElementById('batchModelSearchInput');
+      if (searchEl) { searchEl.value = ''; searchEl.focus(); }
+      filterBatchModelGrid();
+    }
+
+    function selectVisibleBatchModels(checkedVal) {
+      document.querySelectorAll('#batchModelGrid .batch-model-card:not(.hidden) .batch-model-chk').forEach(chk => {
+        chk.checked = Boolean(checkedVal);
+      });
+      updateBatchTokenEstimate();
     }
 
     function closeBatchGenModal() {
