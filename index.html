@@ -3732,6 +3732,27 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rawList = await res.json();
         if (!Array.isArray(rawList) || !rawList.length) throw new Error('빈 카탈로그');
+        window.ORA_CATALOG_FULL_LIST = rawList;
+        window.ORA_CATALOG_FULL_MAP = new Map();
+        window.ORA_CATALOG_FULL_SUBMODEL_MAP = new Map();
+        for (const rawItem of rawList) {
+          const kCode = normCatalogCodeKey(rawItem.code);
+          const kId = normCatalogCodeKey(rawItem.id);
+          if (kCode && !window.ORA_CATALOG_FULL_MAP.has(kCode)) window.ORA_CATALOG_FULL_MAP.set(kCode, rawItem);
+          if (kId && !window.ORA_CATALOG_FULL_MAP.has(kId)) window.ORA_CATALOG_FULL_MAP.set(kId, rawItem);
+          if (Array.isArray(rawItem.specTables)) {
+            for (const tbl of rawItem.specTables) {
+              if (!Array.isArray(tbl) || !tbl.length) continue;
+              const headerRow = Array.isArray(tbl[0]) ? tbl[0] : [];
+              for (let ci = 1; ci < headerRow.length; ci++) {
+                const subKey = normCatalogCodeKey(headerRow[ci]);
+                if (subKey && subKey.length >= 3 && !window.ORA_CATALOG_FULL_SUBMODEL_MAP.has(subKey)) {
+                  window.ORA_CATALOG_FULL_SUBMODEL_MAP.set(subKey, rawItem);
+                }
+              }
+            }
+          }
+        }
         window.ORA_ERP_CATALOG = window.ORA_ERP_CATALOG || [];
         const existingMap = new Map();
         for (const x of window.ORA_ERP_CATALOG) {
@@ -7029,6 +7050,123 @@
       throw lastError || new Error('모든 인공지능 모델 호출에 실패했습니다.');
     }
 
+    // ==================== ora_catalog_full.json 실제 제원표·외형 치수(mm) 강제 주입 헬퍼 ====================
+    async function ensureOraCatalogFullLoaded() {
+      if (Array.isArray(window.ORA_CATALOG_FULL_LIST) && window.ORA_CATALOG_FULL_LIST.length > 0) return;
+      try {
+        if (typeof syncLiveErpData === 'function') await syncLiveErpData(true);
+      } catch (_) {}
+    }
+
+    function findCatalogFullEntry(code, name) {
+      const k = normCatalogCodeKey(code);
+      if (k && window.ORA_CATALOG_FULL_MAP && window.ORA_CATALOG_FULL_MAP.has(k)) {
+        return window.ORA_CATALOG_FULL_MAP.get(k);
+      }
+      if (k && window.ORA_CATALOG_FULL_SUBMODEL_MAP && window.ORA_CATALOG_FULL_SUBMODEL_MAP.has(k)) {
+        return window.ORA_CATALOG_FULL_SUBMODEL_MAP.get(k);
+      }
+      const list = window.ORA_CATALOG_FULL_LIST || [];
+      if (k) {
+        for (const item of list) {
+          if (normCatalogCodeKey(item.code) === k || normCatalogCodeKey(item.id) === k) return item;
+        }
+      }
+      const nKey = normCatalogCodeKey(name);
+      if (nKey && nKey.length >= 4) {
+        for (const item of list) {
+          const ik = normCatalogCodeKey(item.name);
+          if (ik && (ik === nKey || ik.includes(nKey) || nKey.includes(ik))) return item;
+        }
+      }
+      return null;
+    }
+
+    function extractCatalogSpecContext(code, name) {
+      const entry = findCatalogFullEntry(code, name);
+      if (!entry) return { entry: null, extraSpecRows: [], matchedFields: {}, promptBlock: '' };
+      const targetKey = normCatalogCodeKey(code);
+      const cleanCell = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      const lines = [];
+      const extraSpecRows = [];
+      const matchedFields = {};
+
+      lines.push(`- 카탈로그 등록명: ${cleanCell(entry.name || name)} (${cleanCell(entry.cat)}${entry.subCat ? ' / ' + cleanCell(entry.subCat) : ''})`);
+      if (cleanCell(entry.cap) && !/제원표\s*참조/.test(entry.cap)) {
+        lines.push(`- 카탈로그 실하중(cap): ${cleanCell(entry.cap)}`);
+        matchedFields.cap = cleanCell(entry.cap);
+      }
+      if (typeof entry.liftSafe === 'boolean') {
+        lines.push(`- 인양/양중 안전 분류: ${entry.liftSafe ? '수직 인양·양중 가능 기종' : '수평 견인 전용 (수직 인양 금지)'}`);
+      }
+      const sum = cleanCell(entry.specSummary);
+      if (sum && !/404|찾아오시는길|온라인문의/.test(sum)) {
+        lines.push(`- 요약 제원(specSummary): ${sum}`);
+      }
+
+      if (Array.isArray(entry.specTables) && entry.specTables.length > 0) {
+        let tableText = '';
+        entry.specTables.forEach((tbl, ti) => {
+          if (!Array.isArray(tbl) || !tbl.length) return;
+          const header = Array.isArray(tbl[0]) ? tbl[0].map(cleanCell) : [];
+          let matchCol = -1;
+          if (targetKey && header.length > 1) {
+            for (let ci = 1; ci < header.length; ci++) {
+              const hk = normCatalogCodeKey(header[ci]);
+              if (hk && (hk === targetKey || hk.includes(targetKey) || targetKey.includes(hk))) {
+                matchCol = ci;
+                break;
+              }
+            }
+          }
+          if (matchCol > 0) {
+            const colPairs = [];
+            for (let ri = 1; ri < tbl.length; ri++) {
+              const row = Array.isArray(tbl[ri]) ? tbl[ri] : [];
+              const kLabel = cleanCell(row[0]);
+              const vVal = cleanCell(row[matchCol] !== undefined ? row[matchCol] : (row.length === 2 ? row[1] : ''));
+              if (kLabel && vVal && !/404|Not Found/i.test(vVal)) {
+                colPairs.push(`${kLabel}: ${vVal}`);
+                extraSpecRows.push([kLabel, vVal]);
+                if (/용량|하중|cap|load/i.test(kLabel) && !matchedFields.cap) matchedFields.cap = vVal;
+                if (/속도|speed/i.test(kLabel) && !matchedFields.speed) matchedFields.speed = vVal;
+                if (/모터|엔진|전원|전압|동력|motor|engine|volt/i.test(kLabel) && !matchedFields.engine) matchedFields.engine = vVal;
+                if (/중량|무게|weight/i.test(kLabel) && !matchedFields.weight) matchedFields.weight = vVal;
+                if (/치수|크기|외형|규격.*mm|dim/i.test(kLabel) && !matchedFields.dimensions) matchedFields.dimensions = vVal;
+                if (/로프|와이어|체인|rope|wire|chain/i.test(kLabel) && !matchedFields.rope) matchedFields.rope = vVal;
+              }
+            }
+            if (colPairs.length) {
+              tableText += `\n  [${code} 모델 매칭 제원표 #${ti + 1}] ${colPairs.join(' | ')}`;
+            }
+          }
+          const rowLines = tbl.slice(0, 24).map(r => (Array.isArray(r) ? r.map(cleanCell).filter(Boolean).join(' | ') : '')).filter(Boolean);
+          if (rowLines.length) {
+            tableText += `\n  [원본 제원표 #${ti + 1}]\n    ` + rowLines.join('\n    ');
+          }
+        });
+        if (tableText) {
+          lines.push(`- 공식 제원표(specTables):${tableText.slice(0, 2000)}`);
+        }
+      }
+
+      if (Array.isArray(entry.textHints) && entry.textHints.length > 0) {
+        const dimHints = entry.textHints
+          .map(cleanCell)
+          .filter(t => t && !/404|Not Found|찾아오시는길/i.test(t))
+          .filter(t => /mm|치수|규격|중량|하중|속도|모터|전압|와이어|체인|브레이크|드럼|양정|스트로크/i.test(t));
+        const pickedHints = (dimHints.length ? dimHints : entry.textHints.map(cleanCell).filter(Boolean)).slice(0, 8);
+        if (pickedHints.length) {
+          lines.push(`- 외형 치수(mm)·상세 힌트(textHints): ${pickedHints.join(' / ').slice(0, 700)}`);
+        }
+      }
+
+      const promptBlock = lines.length
+        ? `\n[ora_catalog_full.json 공식 카탈로그 실제 제원표·외형 치수(mm)]\n${lines.join('\n')}`
+        : '';
+      return { entry, extraSpecRows, matchedFields, promptBlock };
+    }
+
     // ==================== 상세페이지 AI 마스터피스 생성기 (v5.0 Vision-Grounded Carbon) ====================
     async function runGeminiMasterpieceGenerator() {
       const pBox = document.getElementById('generationProgressBox');
@@ -7070,6 +7208,8 @@
         try {
           const isDocmaModel = curProduct.code && curProduct.code.startsWith('VF-');
           const isPcwModel = curProduct.code && (curProduct.code.startsWith('PCW-') || curProduct.code.startsWith('PCH-'));
+          await ensureOraCatalogFullLoaded();
+          const catSpecCtx = extractCatalogSpecContext(curProduct.code, curProduct.name);
           const ss = (window.oraLastSpecSheet && window.oraLastSpecSheet.code === curProduct.code) ? window.oraLastSpecSheet : {};
           const specRows = [
             ['동력원/엔진', ss.engine || curProduct.engine],
@@ -7083,8 +7223,19 @@
             ['감속 기어', ss.gearRatio],
             ['제동 시스템', ss.brakeSystem],
             ['검수/정비', ss.certSpec]
-          ].filter(r => r[1] && String(r[1]).trim() && !/undefined/.test(String(r[1])));
+          ].filter(r => r[1] && String(r[1]).trim() && !/undefined|제원표\s*참조/.test(String(r[1])));
+          const existingLabels = new Set(specRows.map(r => r[0]));
+          for (const [kLabel, vVal] of (catSpecCtx.extraSpecRows || [])) {
+            if (!existingLabels.has(kLabel)) {
+              specRows.push([kLabel, vVal]);
+              existingLabels.add(kLabel);
+            }
+          }
           const specLines = specRows.map(r => `- ${r[0]}: ${r[1]}`).join('\n');
+          const promptCap = ss.pullCap || catSpecCtx.matchedFields.cap || curProduct.pull || curProduct.cap || '제원표 참조';
+          const promptSpeed = ss.speed || catSpecCtx.matchedFields.speed || curProduct.speed || '제원표 참조';
+          const promptEngine = ss.engine || catSpecCtx.matchedFields.engine || curProduct.engine || '제원표 참조';
+          const promptWeight = ss.weight || catSpecCtx.matchedFields.weight || curProduct.weight || '제원표 참조';
           const personaKey = document.getElementById('carbonPersonaSelect')?.value || 'FIELD_BOSS';
           const toneKey = document.getElementById('carbonToneSelect')?.value || 'FIELD_EXPERT';
           const personaMap = {
@@ -7109,10 +7260,11 @@
 - 모델명: ${curProduct.code} (${curProduct.name})
 - 카테고리: ${curProduct.category}
 - 원산지/제조사: ${curProduct.origin || '오라테크 공식 수입'}
-${specLines}
+${specLines}${catSpecCtx.promptBlock}
 
 [원고 품질 & 분량 다이어트 규칙 - 가장 중요]
 A. 위 제원에 없는 수치(하중·속도·무게·시간·퍼센트·인증명·연도·판매량)를 새로 지어내지 마십시오. 근거 수치가 없으면 수치 없이 원리와 사용 상황으로 설명합니다.
+A-1. 위 [ora_catalog_full.json 공식 카탈로그 실제 제원표·외형 치수(mm)]에 수록된 해당 모델의 실제 제원표 수치와 외형 치수(mm)를 헤드라인·핵심강점·FAQ에 최우선 반영하십시오. 비주력 모델이더라도 카탈로그 수치가 있으면 두루뭉술한 일반론으로 대체하지 마십시오.
 A-2. '~인증'(KC/CE/ISO/정품인증 등), '공식 A/S', '공식 보증', '1년 무료', '1년 무상보증', '무상 A/S', '공식 성적서', '3일 내 본전 회수', '아직도 ~ 버티십니까?' 같은 표현은 절대 사용하지 마십시오. 대신 '출고 전 작동 검수', '자체 정비실 수리 및 부품 공급', '세금계산서·견적서 발행' 같은 실제 사실만 담백하게 씁니다.
 B. 장황한 줄글(3~4줄 문단)을 전면 금지합니다! 모바일·PC 구매자가 1초 만에 핵심만 읽을 수 있도록 짧은 단문과 '핵심키워드 — 수치·효과 요약' 형식으로 압축하십시오.
 C. 문제점 4개, 핵심 개선점 4개, FAQ 8개는 서로 다른 구매 판단 근거(브레이크 제동 안전·인건비 절감·설치/전압 조건·운반 기동성·유지보수·소모품·세금계산서/비교견적 서류·자체 정비실 A/S)를 다루고, 같은 문장을 반복하지 않습니다.
@@ -7123,7 +7275,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
 2. 어색한 외래어 대신 산업현장·기계유통 실무 용어 사용: '니즈', '퍼포먼스', '메인터넌스', '컴팩트', '유저', '리깅' 대신 '현장 작업 조건', '연속 정격 출력', '순정부품 정비', '소형 경량 본체', '작업자', '줄걸이·도르래 배력 걸기', '방열 구조', '정기 점검표', '현장 적용 사례', '주력 모델', '일괄 시공'을 쓰십시오.
 3. 절대 다른 브랜드나 다른 구동 방식의 용어를 섞지 마십시오!
    - ${isDocmaModel ? `이 제품은 이탈리아 DOCMA사의 산림용 엔진윈치([${curProduct.code}])입니다. 절대 캐나다 포터블윈치(PCW), 혼다 엔진(VF-155 제외), 캡스턴(VF-80 제외, VF-150은 자동정렬 와이어 드럼 윈치임), 오일러 방정식, PCA-* 부자재 번호를 언급하지 마십시오!` : (isPcwModel ? `이 제품은 캐나다 Portable Winch사의 캡스턴 윈치([${curProduct.code}])입니다.` : `이 제품은 [${curProduct.code}] (${curProduct.category}) 장비입니다. 절대 가솔린 엔진이나 캡스턴 드럼, 혼다 엔진을 언급하지 마십시오!`)}
-4. 관공서, 산림조합, 한전 시공사, 119 구조대, 건설 현장소장이 즉각 품의를 올릴 수 있도록 정격하중(${curProduct.pull || curProduct.cap}), 속도(${curProduct.speed}), 동력원(${curProduct.engine}), 자체중량(${curProduct.weight}) 수치를 간결하고 명확하게 제시하십시오.
+4. 관공서, 산림조합, 한전 시공사, 119 구조대, 건설 현장소장이 즉각 품의를 올릴 수 있도록 정격하중(${promptCap}), 속도(${promptSpeed}), 동력원(${promptEngine}), 자체중량(${promptWeight}) 수치를 간결하고 명확하게 제시하십시오.
 
 반드시 아래 JSON 형식으로만 응답해야 합니다 (Markdown 코드블록 없이 순수 JSON):
 {
@@ -7168,7 +7320,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
   "customFaq": [
     { "q": "Q1. [${curProduct.code}] 실제 정격 용량과 도르래 최대 용량은?", "a": "핵심 수치 포함 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q2. 작업 중 멈췄을 때 하중이 밀리지 않는 안전장치가 있나요?", "a": "제동 방식 핵심 1~2문장 즉답 (50~60자 이내)" },
-    { "q": "Q3. 동력원 관리 및 연속 사용 시 주의할 점은?", "a": "동력원(${curProduct.engine}) 운용 핵심 1~2문장 즉답 (50~60자 이내)" },
+    { "q": "Q3. 동력원 관리 및 연속 사용 시 주의할 점은?", "a": "동력원(${promptEngine}) 운용 핵심 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q4. 세금계산서 발행과 A/S 부품 수급은 어떻게 되나요?", "a": "오라테크 직접 A/S·순정부품 보유·당일 전자세금계산서 안내 (50~60자 이내)" },
     { "q": "Q5. 현장 설치·고정은 어디에 어떻게 하나요?", "a": "고정 방식과 소요 시간 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q6. 소모품 점검 주기는 어떻게 되나요?", "a": "핵심 소모품 점검 기준 1~2문장 즉답 (50~60자 이내)" },
