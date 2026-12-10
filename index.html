@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <!-- ORA_PWA_META_END -->
-  <title>(주)오라테크 ORA WINCH - 스마트스토어 상세페이지 AI 스튜디오 v5.0 (Agency Masterpiece)</title>
+  <title>오라테크 ORA WINCH - 스마트스토어 상세페이지 AI 스튜디오 v5.0 (Agency Masterpiece)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -285,10 +285,6 @@
         <input type="text" id="geminiApiKeyInput" value="" placeholder="Gemini 키 (AQ...)" class="bg-transparent text-white text-[11px] outline-none w-24 font-mono shrink-0" oninput="syncApiKeyInputs(this.value)">
         <span id="apiKeyStatusBadge" class="text-[10px] text-emerald-400 font-bold ml-1 shrink-0">연결됨</span>
       </div>
-      <button type="button" id="oraPwaInstallBtn" onclick="window.__oraPwaOpenModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow flex items-center gap-1 transition shrink-0">📲 앱 설치</button>
-      <button type="button" onclick="openWebDeployModal()" class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black px-2.5 py-1 rounded-md shadow flex items-center gap-1 transition shrink-0">
-        <i class="fa-solid fa-cloud-arrow-up"></i> 웹 배포
-      </button>
     </div>
   </div>
 
@@ -358,16 +354,8 @@
         <i class="fa-solid fa-eye shrink-0"></i> 뷰어모드
       </button>
 
-      <button onclick="switchLeftTab(4)" class="bg-gradient-to-r from-rose-600 to-orange-500 hover:brightness-110 text-white text-xs font-black px-2 py-1 rounded-lg shadow flex items-center gap-1 transition shrink-0 whitespace-nowrap">
-        <i class="fa-solid fa-bolt text-yellow-200 shrink-0"></i> 견적·쇼츠
-      </button>
-
       <button onclick="downloadSquareThumbnail()" class="bg-gradient-to-r from-pink-600 to-rose-600 hover:brightness-110 text-white text-xs font-black px-2 py-1 rounded-lg flex items-center gap-1 transition shadow shrink-0 whitespace-nowrap" title="네이버 스마트스토어 1000x1000 정방형 대표 썸네일 액자 생성">
         <i class="fa-solid fa-crop-simple shrink-0"></i> 썸네일
-      </button>
-
-      <button onclick="openOfficialQuoteModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white text-xs font-black px-2 py-1 rounded-lg flex items-center gap-1 transition shadow shrink-0 whitespace-nowrap" title="관공서·나라장터·기업 제출용 공식 견적서 출력">
-        <i class="fa-solid fa-file-invoice shrink-0"></i> 견적서
       </button>
 
       <button id="btnDownloadZip" onclick="downloadSmartStoreZipBundle()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 text-xs font-black px-2.5 py-1 rounded-lg flex items-center gap-1 transition shadow shrink-0 whitespace-nowrap" title="DOM 섹션 경계 기준 860px Retina 분할 JPG + 1000x1000 대표썸네일 1클릭 ZIP 패키지">
@@ -430,14 +418,21 @@
           <i class="fa-solid fa-sliders text-emerald-400"></i> 스펙/마진
         </button>
         <button id="tabBtn4" onclick="switchLeftTab(4)" class="flex-1 py-3 border-b-2 border-transparent hover:text-white flex justify-center items-center gap-1 text-rose-300">
-          <i class="fa-solid fa-rocket text-rose-400"></i> 매출전략실
+          <i class="fa-solid fa-rocket text-rose-400"></i> 영업·견적
         </button>
       </div>
 
       <!-- 탭 1: Gemini AI 실시간 프롬프트 & 대화형 수정 -->
       <div id="tabContent1" class="flex-1 flex flex-col overflow-hidden p-4 space-y-3 text-xs bg-slate-900">
         
-        <!-- [NEW] Gemini API 키 & 엔진 설정 카드 (직관적 노출) -->
+        <!-- [접힘] Gemini API 키 & 엔진 설정 카드 -->
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 shadow-md">
+          <summary class="cursor-pointer font-black text-amber-400 text-[11px] flex items-center justify-between select-none">
+            <span><i class="fa-solid fa-key mr-1"></i> Gemini API 키 · 엔진 고급 설정 (서버 기본 연동됨)</span>
+            <span class="text-[10px] text-slate-400 font-normal">펼치기 ▾</span>
+          </summary>
+          <div class="pt-2.5">
+<!-- [NEW] Gemini API 키 & 엔진 설정 카드 (직관적 노출) -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5 shadow-md">
           <div class="flex items-center justify-between">
             <span class="font-black text-amber-400 flex items-center gap-1.5 text-xs">
@@ -472,6 +467,9 @@
           </div>
         </div>
 
+                  </div>
+        </details>
+
         <!-- AI 생성 상태 안내 배너 -->
         <div id="aiStatusBanner" class="bg-gradient-to-r from-amber-950/60 to-slate-900 border border-amber-500/30 rounded-xl p-3 text-amber-200 text-xs space-y-1">
           <div class="font-black text-amber-400 flex items-center justify-between">
@@ -497,7 +495,14 @@
           </div>
         </div>
 
-        <!-- [NEW - Gemini 4 Carbon] 5단계 설득 시나리오 디렉터 & AI 슬롭/번역체 0% 제어판 -->
+        <!-- [접힘] 카본 5단계 설득 시나리오 · 타겟/말투 설정 -->
+        <details class="bg-slate-950 border border-cyan-500/35 rounded-xl p-2.5 shadow-md">
+          <summary class="cursor-pointer font-black text-cyan-300 text-[11px] flex items-center justify-between select-none">
+            <span><i class="fa-solid fa-clapperboard text-amber-400 mr-1"></i> 타겟·말투 · 카본 5단계 시나리오 고급 설정</span>
+            <span class="text-[10px] text-slate-400 font-normal">펼치기 ▾</span>
+          </summary>
+          <div class="pt-2.5">
+<!-- [NEW - Gemini 4 Carbon] 5단계 설득 시나리오 디렉터 & AI 슬롭/번역체 0% 제어판 -->
         <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/30 border border-cyan-500/40 rounded-xl p-3 space-y-2.5 shadow-lg">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-black text-cyan-300 flex items-center gap-1.5">
@@ -526,6 +531,9 @@
           </button>
           <div id="carbonScenarioRoadmapBox" class="hidden bg-slate-950/90 border border-cyan-500/30 rounded-lg p-2 text-[10.5px] text-slate-300 space-y-1 leading-relaxed"></div>
         </div>
+
+                  </div>
+        </details>
 
         <!-- 퀵 요청 프롬프트 칩들 -->
         <div class="space-y-1.5">
@@ -748,34 +756,6 @@
           </div>
         </div>
 
-        <!-- [NEW - Gemini 4 Carbon] 시나리오별 이미지 & 고해상도 인포그래픽 스튜디오 -->
-        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/30 border border-indigo-500/40 rounded-xl p-3.5 space-y-2.5 shadow-md">
-          <div class="flex items-center justify-between">
-            <label class="font-black text-indigo-300 text-xs flex items-center gap-1.5">
-              <i class="fa-solid fa-palette text-amber-400"></i> 🎨 카본 시나리오 이미지 & 기술 인포그래픽 생성기
-            </label>
-            <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-bold">Carbon + Canvas/Imagen</span>
-          </div>
-          <div class="text-[10.5px] text-slate-400 leading-relaxed">
-            모델별 물리 제원에 맞춘 <b>스튜디오 실사 프롬프트 합성</b> 또는 상세페이지 상단에 바로 꽂는 <b>고해상도 엔지니어링 스펙·배력 인포그래픽 카드(PNG)</b>를 즉시 제작합니다.
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="generateCarbonScenarioVisual('STUDIO_CUT')" class="bg-slate-900 hover:bg-indigo-950 border border-indigo-500/40 text-indigo-200 font-bold py-2 px-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1">
-              <span>📸 카본 스튜디오 단독컷</span>
-            </button>
-            <button type="button" onclick="generateCarbonScenarioVisual('SPEC_CARD')" class="bg-slate-900 hover:bg-amber-950/50 border border-amber-500/40 text-amber-300 font-bold py-2 px-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1">
-              <span>📐 고해상도 스펙카드 합성</span>
-            </button>
-            <button type="button" onclick="generateCarbonScenarioVisual('PULLEY_DIAGRAM')" class="bg-slate-900 hover:bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 font-bold py-2 px-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1">
-              <span>⚙️ 도르래 2배 배력 도해컷</span>
-            </button>
-            <button type="button" onclick="generateCarbonScenarioVisual('B2B_TRUST_STAMP')" class="bg-slate-900 hover:bg-cyan-950/50 border border-cyan-500/40 text-cyan-300 font-bold py-2 px-2 rounded-lg text-[11px] transition flex items-center justify-center gap-1">
-              <span>🏢 관공서·출고 검수 안내컷</span>
-            </button>
-          </div>
-          <div id="carbonVisualPromptStatus" class="hidden bg-slate-950 border border-slate-800 rounded p-2 text-[10px] text-slate-300 font-mono"></div>
-        </div>
-
         <!-- 공식 작업 현장 사진 & [기능 4] 드래그 앤 드롭 업로드 -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
           <div class="flex justify-between items-center">
@@ -879,7 +859,14 @@
           </div>
         </div>
 
-        <!-- [v5.0 UPGRADED] 에이전시 디자인 아키타입 5종 & 포인트 컬러 체인저 -->
+        <!-- [접힘] 디자인 스킨 · 컬러 · 글 분량 밀도 설정 -->
+        <details class="bg-slate-950 border border-purple-500/35 rounded-xl p-3 shadow-md">
+          <summary class="cursor-pointer font-black text-purple-300 text-[11.5px] flex items-center justify-between select-none">
+            <span>🎨 디자인 스킨 · 컬러 · 글 분량(밀도) 설정</span>
+            <span class="text-[10px] text-slate-400 font-normal">펼치기 ▾</span>
+          </summary>
+          <div class="pt-3 space-y-3">
+<!-- [v5.0 UPGRADED] 에이전시 디자인 아키타입 5종 & 포인트 컬러 체인저 -->
         <div class="bg-slate-950 border border-purple-500/40 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="font-black text-purple-300">🎨 에이전시 디자인 아키타입 5종 (레이아웃·무드 전환)</span>
@@ -939,6 +926,9 @@
           </div>
         </div>
 
+                  </div>
+        </details>
+
         <!-- [신규 확장 모듈 ON/OFF 스위치] 마음에 안 드는 섹션은 체크 해제 즉시 제거! -->
         <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -977,6 +967,10 @@
               <span><b>[기능 10]</b> 톡톡/구매평 4대 망설임 선제 격파 팩트체크</span>
               <input type="checkbox" id="chkToggleQnaRebuttal" onchange="toggleMasterpieceModule('qnaRebuttal', this.checked)" class="accent-amber-500 w-4 h-4">
             </label>
+            <label class="flex items-center justify-between bg-emerald-950/40 border border-emerald-500/50 rounded-lg px-3 py-2 cursor-pointer hover:border-emerald-400">
+              <span class="text-emerald-200"><b>[신규 4번]</b> 실제 시공 실적 사진 4컷 + 직영 정비실 신뢰 블록</span>
+              <input type="checkbox" id="chkToggleInstallProof" checked onchange="toggleMasterpieceModule('installProof', this.checked)" class="accent-emerald-500 w-4 h-4">
+            </label>
           </div>
         </div>
 
@@ -993,43 +987,16 @@
           </div>
         </div>
 
-        <!-- [기능 20] 내 커스텀 상세페이지 프리셋 저장 & 불러오기 (JSON 파일 백업 + 브라우저 슬롯) -->
-        <div class="bg-slate-950 border border-indigo-500/40 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-indigo-300">💾 [기능 20] 내 커스텀 상세페이지 프리셋 백업/복원</span>
-            <span class="text-[10px] text-slate-400">JSON 영구보관</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportCustomPresetJson()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 text-[11px] transition shadow">
-              <i class="fa-solid fa-file-arrow-down"></i>
-              <span>프리셋 파일 저장(.json)</span>
-            </button>
-            <label class="bg-slate-800 hover:bg-slate-700 border border-indigo-500/50 text-indigo-200 font-black py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 text-[11px] transition cursor-pointer text-center">
-              <i class="fa-solid fa-file-arrow-up"></i>
-              <span>프리셋 파일 불러오기</span>
-              <input type="file" accept=".json,application/json" class="hidden" onchange="importCustomPresetJson(this)">
-            </label>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <button onclick="saveQuickBrowserPreset()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold py-1.5 px-2 rounded text-[10px] transition">
-              ⚡ 브라우저 슬롯 즉시저장
-            </button>
-            <button onclick="loadQuickBrowserPreset()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold py-1.5 px-2 rounded text-[10px] transition">
-              🔄 브라우저 슬롯 즉시복원
+        <!-- [신규 6번] 스마트스토어 1페이지 SEO 등록 패키지 (전 카테고리 정밀 분류) -->
+        <div class="bg-slate-950 border border-emerald-500/45 rounded-xl p-3.5 space-y-2.5 shadow-md">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-emerald-400">🚀 [6번] 스마트스토어 1페이지 SEO 패키지</span>
+            <button onclick="generateSeoKeywords()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-2.5 py-1 rounded text-[11px] transition shrink-0">
+              원클릭 생성
             </button>
           </div>
-        </div>
-
-        <!-- [기능 3] 네이버 쇼핑 SEO 상품명 & 검색태그 10개 자동 추출기 -->
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-emerald-400">🔍 [기능 3] 네이버 쇼핑 SEO 상품명 & 태그 추출</span>
-            <button onclick="generateSeoKeywords()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded text-[11px] transition">
-              즉시 추출
-            </button>
-          </div>
-          <div id="seoResultBox" class="text-[11px] text-slate-400">
-            우측 [즉시 추출]을 누르면 현재 모델의 상위노출 상품명 3안과 검색태그 10개를 생성합니다.
+          <div id="seoResultBox" class="text-[11px] text-slate-400 leading-relaxed">
+            우측 [원클릭 생성]을 누르면 전 카테고리 정밀 분류 기준으로 <b>① 50자 이내 SEO 상품명 3안 ② 검색태그 10개 ③ 객단가 UP 옵션·추가상품 구성표 ④ 이미지 ALT 요약문</b>을 한 번에 생성합니다.
           </div>
         </div>
 
@@ -1160,62 +1127,6 @@
             </button>
             <button type="button" onclick="openOfficialQuoteModal()" class="bg-blue-600 hover:bg-blue-500 text-white font-black py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition shadow">
               <i class="fa-solid fa-stamp"></i> 직인 PDF 견적서 출력
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. 광고비 0원! 유튜브 쇼츠 15초 촬영 콘티 & 네이버 블로그 시공사례 원고 -->
-        <div class="bg-slate-950 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5 shadow-md">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-emerald-400 flex items-center gap-1.5">
-              <i class="fa-brands fa-youtube text-rose-500"></i> 전략 3 · 광고비 0원 쇼츠 15초 콘티 & 블로그 원고
-            </span>
-            <span class="text-[10px] text-slate-400">모델 맞춤 생성</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="generateViralMarketingKit('shorts')" class="bg-rose-600 hover:bg-rose-500 text-white font-black py-2 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1 transition">
-              🎬 15초 쇼츠/클립 촬영콘티
-            </button>
-            <button type="button" onclick="generateViralMarketingKit('blog')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 px-2 rounded-lg text-[11px] flex items-center justify-center gap-1 transition">
-              ✍️ 네이버 블로그 납품사례 원고
-            </button>
-          </div>
-          <div id="viralKitOutputBox" class="hidden space-y-2">
-            <textarea id="viralKitTextarea" rows="7" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg p-2.5 text-[11px] text-slate-200 leading-relaxed"></textarea>
-            <button type="button" onclick="copyTextareaById('viralKitTextarea', '쇼츠/블로그 마케팅 원고')" class="w-full bg-slate-800 hover:bg-slate-700 border border-emerald-500/50 text-emerald-300 font-black py-1.5 rounded-lg text-[11px]">
-              📋 생성된 원고 전체 복사하기
-            </button>
-          </div>
-        </div>
-
-        <!-- 4. 연매출 10억 시절 휴면 거래처 깨우기 & 소모품 재구매 문자 생성기 -->
-        <div class="bg-slate-950 border border-indigo-500/40 rounded-xl p-3.5 space-y-2.5 shadow-md">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-indigo-300 flex items-center gap-1.5">
-              <i class="fa-solid fa-users-gear"></i> 전략 2 · 과거 10억 시절 거래처 DB 깨우기 알림톡
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            신규 광고비 없이 당장 이번 주 매출을 일으키는 가장 빠른 방법입니다. 시즌별 안내문을 복사해 기존 거래처에 발송하세요.
-          </p>
-          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
-            <button type="button" onclick="generateDormantCrmMessage('forestry')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400 text-slate-200 py-1.5 px-2 rounded-lg text-left">
-              🌲 1. 산림·간벌 엔진윈치 점검
-            </button>
-            <button type="button" onclick="generateDormantCrmMessage('truck')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400 text-slate-200 py-1.5 px-2 rounded-lg text-left">
-              🚛 2. 특장·셀프로더 윈치/리모컨
-            </button>
-            <button type="button" onclick="generateDormantCrmMessage('mro')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400 text-slate-200 py-1.5 px-2 rounded-lg text-left">
-              ⛓️ 3. 로프·와이어·도르래 특가
-            </button>
-            <button type="button" onclick="generateDormantCrmMessage('gov')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-indigo-400 text-slate-200 py-1.5 px-2 rounded-lg text-left">
-              🏛️ 4. 관공서·법인 예산소진 납품
-            </button>
-          </div>
-          <div id="crmOutputBox" class="hidden space-y-2">
-            <textarea id="crmTextarea" rows="5" class="w-full bg-slate-900 border border-indigo-500/40 rounded-lg p-2.5 text-[11px] text-slate-200 leading-relaxed"></textarea>
-            <button type="button" onclick="copyTextareaById('crmTextarea', '거래처 안부 및 특가 안내문')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-1.5 rounded-lg text-[11px]">
-              📋 알림톡/문자 발송문 복사하기
             </button>
           </div>
         </div>
@@ -3453,14 +3364,14 @@
         });
       }
 
-      let origin = '(주)오라테크 정품 품질검수 합격품';
+      let origin = '오라테크 정품 품질검수 합격품';
       if (code === 'APW-6000') origin = '오스트리아 / 독일 STIHL 36V 파워 시스템';
-      else if (code.startsWith('VF-') || code.startsWith('PCH-')) origin = '이탈리아 DOCMA / 유럽 정품 수입원: (주)오라테크';
-      else if (isEngine || isBattery) origin = '캐나다 Portable Winch Co. / 공식 수입원: (주)오라테크';
-      else if (item.name && item.name.includes('DUKE')) origin = '대만 DUKE 공식 수입원: (주)오라테크';
-      else if (item.name && item.name.includes('COMEUP')) origin = '대만 COMEUP 공식 수입원: (주)오라테크';
-      else if (item.name && item.name.includes('YAMAGATA')) origin = '일본 YAMAGATA 공식 수입원: (주)오라테크';
-      else if (code.startsWith('KD-')) origin = '대한민국 / 대만 정품 수입원: (주)오라테크';
+      else if (code.startsWith('VF-') || code.startsWith('PCH-')) origin = '이탈리아 DOCMA / 유럽 정품 수입원: 오라테크';
+      else if (isEngine || isBattery) origin = '캐나다 Portable Winch Co. / 공식 수입원: 오라테크';
+      else if (item.name && item.name.includes('DUKE')) origin = '대만 DUKE 공식 수입원: 오라테크';
+      else if (item.name && item.name.includes('COMEUP')) origin = '대만 COMEUP 공식 수입원: 오라테크';
+      else if (item.name && item.name.includes('YAMAGATA')) origin = '일본 YAMAGATA 공식 수입원: 오라테크';
+      else if (code.startsWith('KD-')) origin = '대한민국 / 대만 정품 수입원: 오라테크';
 
       let defaultTagline = code + ' - ' + item.name;
       let defaultSubTagline = '정격 용량 ' + item.cap + ' | ' + (item.power || '산업용 고내구성 검증') + ' | 국세청 전자세금계산서 당일 발행';
@@ -3867,7 +3778,7 @@
         const erpBaseCount = window.ORA_ERP_CATALOG.filter(x => !x._officialMaster).length;
         const officialAddedCount = total - erpBaseCount;
         const titleEl = document.getElementById('erpCatalogModalTitle');
-        if (titleEl) titleEl.textContent = `(주)오라테크 통합 품목 카탈로그 (총 ${total}종)`;
+        if (titleEl) titleEl.textContent = `오라테크 통합 품목 카탈로그 (총 ${total}종)`;
         const syncBadge = document.getElementById('erpSyncSourceBadge');
         if (syncBadge) syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>ERP ${erpBaseCount}종 + 공식홈 ${officialAddedCount}종 (중복 제외)`;
         const badgeEl = document.getElementById('erpFilterCountBadge');
@@ -4023,7 +3934,7 @@
       'VF-150': {
         code: 'VF-150',
         name: '이탈리아 DOCMA 산림용 자동정렬 드럼 엔진윈치 (최대 1,420kg)',
-        origin: '이탈리아 (DOCMA S.r.l. 유럽 정품 수입원 (주)오라테크)',
+        origin: '이탈리아 (DOCMA S.r.l. 유럽 정품 수입원 오라테크)',
         category: '엔진윈치',
         tagline: '이탈리아 산림 엔지니어링의 결정체! 자동 정렬 와이어 드럼 엔진윈치 [VF-150]',
         subTagline: '54.2cc 고출력 2행정 엔진과 특허받은 자동 로프/와이어 와인딩 가이드 탑재! 직선 1,420kg(도르래 복선 시 2,840kg)의 막강한 견인력으로 대경목 집재와 험지 구난을 1인이 완결합니다.',
@@ -4044,7 +3955,7 @@
       'VF-80': {
         code: 'VF-80',
         name: '이탈리아 DOCMA 초경량 캡스턴 산림 윈치 (VF-80 Bolt / 815kg)',
-        origin: '이탈리아 (DOCMA S.r.l. 유럽 정품 수입원 (주)오라테크)',
+        origin: '이탈리아 (DOCMA S.r.l. 유럽 정품 수입원 오라테크)',
         category: '엔진윈치',
         tagline: '유럽 산림 구조대의 선택! 초경량 고강도 알루미늄 바디 [VF-80]',
         subTagline: '고강도 알루미늄 다이캐스팅 일체형 하우징과 신속 릴리즈 제동 가이드 탑재! 직선 815kg(도르래 시 1,630kg) 견인',
@@ -4086,7 +3997,7 @@
       'PCW-4500': {
         code: 'PCW-4500',
         name: '포터블 고출력 원심클러치 엔진윈치 (1,200kg 견인 / 리버스 락)',
-        origin: '캐나다 (Portable Winch Co.) / 공식 수입원 (주)오라테크',
+        origin: '캐나다 (Portable Winch Co.) / 공식 수입원 오라테크',
         category: '엔진윈치',
         tagline: '정격 1,200kg 최강 견인력 & 로프 릴리즈 브레이크 일체형 [PCW-4500]',
         subTagline: '포터블 윈치 라인업 중 가장 강력한 1,200kg 직선 견인력(도르래 시 2.4톤)! 원심클러치와 로프 잠금 브레이크 기본 장착',
@@ -4107,7 +4018,7 @@
       'DU-200': {
         code: 'DU-200',
         name: '대만 DUKE 정품 220V 단상 전동 미니윈치 (정격 200kg)',
-        origin: '대만 (DUKE 정품 수입원 (주)오라테크)',
+        origin: '대만 (DUKE 정품 수입원 오라테크)',
         category: '전동윈치',
         tagline: '가정용 220V 콘센트에 꽂으면 분당 23m 초고속 인양! 대만 DUKE 정품 [DU-200]',
         subTagline: '단상 220V 100% 순동선 고토크 모터와 전자식 마그네틱 듀얼 브레이크 탑재! 건축 현장 비계 파이프나 H빔에 걸기만 하면 200kg 자재를 고층으로 즉시 양중',
@@ -4128,7 +4039,7 @@
       'DU-250': {
         code: 'DU-250',
         name: '대만 DUKE 정품 220V 단상 전동 미니윈치 (정격 250kg)',
-        origin: '대만 (DUKE 정품 수입원 (주)오라테크)',
+        origin: '대만 (DUKE 정품 수입원 오라테크)',
         category: '전동윈치',
         tagline: '가정용 220V 콘센트 직결, 분당 23m 초고속 250kg 양중! 대만 DUKE [DU-250]',
         subTagline: '단상 220V 1,300W 고토크 순동선 모터와 전자식 마그네틱 듀얼 브레이크 탑재! 인테리어 및 건축 자재 양중 주력 판매 모델',
@@ -4149,7 +4060,7 @@
       'KD-100': {
         code: 'KD-100',
         name: '소형 산업용 전동 체인 호이스트 (정격 1,000kg / 1톤)',
-        origin: '대만 / 한국 수입원 (주)오라테크',
+        origin: '대만 / 한국 수입원 오라테크',
         category: '호이스트',
         tagline: 'H빔에 걸기만 하면 설치 끝! 1톤 중량물을 공중에서 정밀 승강 [KD-100]',
         subTagline: '고토크 호이스트 모터와 G80 침탄 열처리 합금강 체인 탑재! 정밀 체인 가이드와 비상정지 펜던트 스위치로 물류 창고·제조 현장에 바로 대응',
@@ -4170,7 +4081,7 @@
       'DV-9000': {
         code: 'DV-9000',
         name: '특장차·구난·트레일러 고하중 12V/24V 전동윈치 (정격 4,082kg / 9,000LB)',
-        origin: '대만 COMEUP / 글로벌 특장 정품 수입원 (주)오라테크',
+        origin: '대만 COMEUP / 글로벌 특장 정품 수입원 오라테크',
         category: '특장윈치',
         tagline: '1톤~3.5톤 특장차·셀프로더·구난차 장착 표준! 정격 4.1톤 파워 [DV-9000]',
         subTagline: '12V/24V 차량 배터리 직결 4.6마력 직권 모터와 특허 콘(Cone) 브레이크 탑재! 드럼 외벽 발열이 없어 합성 로프·와이어 모두 호환되며 고장 차량·농기계를 거침없이 상차합니다.',
@@ -4191,7 +4102,7 @@
       'DV-12000': {
         code: 'DV-12000',
         name: '대형 셀프로더·특장차·구난 24V 헤비듀티 윈치 (정격 5,443kg / 12,000LB)',
-        origin: '대만 COMEUP / 글로벌 특장 정품 수입원 (주)오라테크',
+        origin: '대만 COMEUP / 글로벌 특장 정품 수입원 오라테크',
         category: '특장윈치',
         tagline: '3.5톤~5톤 셀프로더·중장비 운반 특장차의 심장! 5.4톤 괴물 견인력 [DV-12000]',
         subTagline: '24V 5.6마력 대용량 모터와 3단 유성기어 감속비 211:1 결합! 미니굴삭기·지게차·고장 화물차 경사 적재함 상차 시 밀림 0mm의 기계식 콘 브레이크 안전성을 보장합니다.',
@@ -4212,7 +4123,7 @@
       'HV-10000': {
         code: 'HV-10000',
         name: '특장차·구난렉카·크레인 PTO 유압식 윈치 (정격 4,536kg / 10,000LB)',
-        origin: '산업용 특장 정품 수입·공급원 (주)오라테크',
+        origin: '산업용 특장 정품 수입·공급원 오라테크',
         category: '특장윈치',
         tagline: '모터 과열 ZERO! 특장차 유압(PTO) 직결 연속 풀파워 구난윈치 [HV-10000]',
         subTagline: '배터리 방전이나 코일 소손 걱정 없이 차량 유압 라인으로 하루 종일 4.5톤(복선 9톤) 중량물을 연속 견인하는 프로 특장 제작소 전용 유압 윈치입니다.',
@@ -4233,7 +4144,7 @@
       'CWG-1050': {
         code: 'CWG-1050',
         name: '대만 DUKE 정품 삼상 380V 대형 중량 전동윈치 (정격 1,000kg / 1톤)',
-        origin: '대만 (DUKE 정품 수입원 (주)오라테크)',
+        origin: '대만 (DUKE 정품 수입원 오라테크)',
         category: '전동윈치',
         tagline: '플랜트·제조공장·대형 건설현장 표준! 삼상 380V 1톤 중량 전동윈치 [CWG-1050]',
         subTagline: '고효율 삼상 380V 유도전동기와 오일배스 침탄 열처리 감속기, 대구경 전자식 디스크 브레이크 일체형 설계로 1톤(복선 2톤) 화물을 흔들림 없이 수직·수평 권상합니다.',
@@ -4787,13 +4698,13 @@
         { q: `Q4. 엔진 연료는 무엇을 넣어야 하나요?`, a: code === 'VF-155' ? `혼다 4행정 엔진이므로 순수 무연휘발유를 주유하고, 4행정 오일(10W-30)은 별도 주입구에 채웁니다.` : `이탈리아 2행정 산림 엔진이므로 무연휘발유와 2T 합성유를 50:1 비율로 혼합해 주유하십시오.` },
         { q: `Q5. 산림 현장에서 어디에 고정하나요?`, a: `동봉된 고하중 슬링벨트를 나무 밑동·그루터기·차량 견인 히치에 감아 본체 후면 후크에 결속합니다.` },
         { q: `Q6. 작업 전 와이어 풀기(사출)는 어떻게 하나요?`, a: `측면 프리휠 클러치 노브를 해제하면 기어가 풀려 원하는 위치까지 가볍게 걸어가며 풀 수 있습니다.` },
-        { q: `Q7. 수리 및 부품 수급이 가능한가요?`, a: `서울 청계천 (주)오라테크 자체 정비실에서 와이어·브레이크·엔진 부품을 상시 보유하고 수리합니다.` },
+        { q: `Q7. 수리 및 부품 수급이 가능한가요?`, a: `서울 청계천 오라테크 자체 정비실에서 와이어·브레이크·엔진 부품을 상시 보유하고 수리합니다.` },
         { q: `Q8. 관공서 서류 및 세금계산서 발행이 되나요?`, a: `국세청 전자세금계산서 당일 발행 및 나라장터(G2B)·수의계약 견적서 일체를 즉시 지원합니다.` }
       ] : (isPortableWinchCo ? [
         { q: 'Q1. 로프 길이는 최대 몇 미터까지 쓸 수 있나요?', a: `캡스턴 방식은 로프가 드럼에 쌓이지 않고 통과하므로 50m·100m·300m 거리 제한 없이 ${pullCap} 힘을 동일하게 유지합니다.` },
         { q: 'Q2. 일반 나일론 밧줄이나 철사 와이어를 써도 되나요?', a: '안 됩니다. 철 와이어는 드럼을 손상시키고 일반 밧줄은 늘어나 위험하므로 반드시 전용 저신율 폴리에스터 로프를 사용하십시오.' },
         { q: isBattery ? 'Q3. 배터리 1회 충전 시 얼마나 쓰나요?' : 'Q3. 연료는 오일을 섞어야 하나요?', a: isBattery ? '표준 배터리 약 30~45분, 대용량 배터리 약 60~90분 연속 가동되며 여분 배터리로 1초 원터치 교체가 가능합니다.' : '오일을 섞지 않는 순수 4행정 혼다 엔진입니다. 자동차용 무연휘발유만 넣고 4행정 오일(10W-30)은 별도 주입구에 넣으십시오.' },
-        { q: 'Q4. 세금계산서 발행과 수리·부품 지원은 어떻게 되나요?', a: '(주)오라테크에서 전자세금계산서 당일 발행과 자체 정비실 부품 수급 및 수리를 직접 지원합니다.' },
+        { q: 'Q4. 세금계산서 발행과 수리·부품 지원은 어떻게 되나요?', a: '오라테크에서 전자세금계산서 당일 발행과 자체 정비실 부품 수급 및 수리를 직접 지원합니다.' },
         { q: 'Q5. 표기 하중보다 무거운 물체도 당길 수 있나요?', a: `스윙 도르래(PCA-1274) 1개 결합 시 ${doublePull}(2배), 더블 도르래 세팅 시 최대 ${maxPull}까지 안전하게 견인합니다.` },
         { q: 'Q6. 캡스턴 드럼에는 로프를 몇 바퀴 감나요?', a: '드럼 안쪽부터 겹치지 않게 3~4바퀴 감은 뒤 상단 가이드를 통과시켜 끝단을 가볍게 당기면 작동합니다.' },
         { q: 'Q7. 비탈길에서 손을 놓으면 뒤로 밀리지 않나요?', a: code === 'PCW-4000' || code === 'PCW-4500' ? `${code}은 원심클러치와 안티 리버스 브레이크가 기본 탑재되어 손을 놓는 즉시 로프가 자동 잠깁니다.` : '셀프 락킹 도르래(PCA-1271/1272) 옵션을 추가하시면 손을 놓아도 하중이 그 자리에 안전하게 고정됩니다.' },
@@ -4802,7 +4713,7 @@
         { q: 'Q1. 일반 220V 콘센트에 바로 꽂아도 되나요?', a: `단상 220V 모델은 별도 전기 공사 없이 즉시 사용 가능합니다. 연장 릴선은 전압강하 방지를 위해 2.5sq 이상을 끝까지 풀어서 쓰십시오.` },
         { q: 'Q2. 작업 중 정전이 되면 짐이 떨어지지 않나요?', a: '전원 차단 즉시 0.05초 내에 전자식 마그네틱 브레이크가 100% 자동 잠금되어 공중에서 밀림 없이 고정됩니다.' },
         { q: 'Q3. 단선(1줄)과 복선(2줄)은 힘이 얼마나 차이 나나요?', a: `단선은 ${pullCap}(${speed}) 고속 인양이며, 도르래 후크로 복선(2줄) 세팅 시 인양 하중이 ${doublePull}로 2배 증폭됩니다.` },
-        { q: 'Q4. 세금계산서 발행과 사후 수리 지원이 되나요?', a: '(주)오라테크에서 전자세금계산서 당일 발행 및 자체 정비실 부품 수급·수리를 지원합니다.' },
+        { q: 'Q4. 세금계산서 발행과 사후 수리 지원이 되나요?', a: '오라테크에서 전자세금계산서 당일 발행 및 자체 정비실 부품 수급·수리를 지원합니다.' },
         { q: 'Q5. 비계 파이프나 H빔 설치가 간편한가요?', a: '일체형 브라켓/후크 구조로 단관 비계 파이프, 스윙암 크레인, H빔 트롤리에 몇 분 만에 거치됩니다.' },
         { q: 'Q6. 무선 리모컨으로도 조작할 수 있나요?', a: '기본 유선 스위치 외에 산업용 무선 리모컨 옵션을 추가하시면 최대 60~100m 거리에서 원격 조작이 가능합니다.' },
         { q: 'Q7. 와이어가 끝까지 감기면 모터가 타지 않나요?', a: '상한 리미트 차단 레버가 후크 도달 즉시 전원을 자동 차단하여 과권취 파손을 예방합니다.' },
@@ -4948,7 +4859,7 @@
 .ora-mp-root.ora-skin-minimal .ora-box-pad { border-radius: 0 !important; border-left: none !important; border-right: none !important; }
 `;
 
-      curHtml = `<!-- ==================== (주)오라테크 제품 상세페이지 [${code}] ==================== -->
+      curHtml = `<!-- ==================== 오라테크 제품 상세페이지 [${code}] ==================== -->
 <div class="ora-mp-root ora-skin-${agencySkin}" data-agency-skin="${agencySkin}" style="font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; line-height:1.75; color:#0f172a; max-width:860px; margin:0 auto; background-color:#ffffff; word-break:keep-all; overflow-wrap:break-word; letter-spacing:-0.02em; border:1px solid #dce6f2; container-type:inline-size; container-name:oramp; box-sizing:border-box;">
 <style>
   .ora-mp-root *, .ora-mp-root *::before, .ora-mp-root *::after { box-sizing: border-box; }
@@ -4963,7 +4874,7 @@
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span class="ora-kicker" style="color:#ffffff; font-size:13px; font-weight:800; letter-spacing:0.08em;">ORATECH</span>
       <span style="color:#60a5fa;">|</span>
-      <span style="color:#dbeafe;">${p.origin ? String(p.origin).replace(/공식\s*수입원\s*:?\s*/g, '').replace(/공식\s*/g, '') : '(주)오라테크 산업용 윈치·호이스트'}</span>
+      <span style="color:#dbeafe;">${p.origin ? String(p.origin).replace(/공식\s*수입원\s*:?\s*/g, '').replace(/공식\s*/g, '') : '오라테크 산업용 윈치·호이스트'}</span>
     </div>
     <div class="ora-num-tab" style="color:#ffffff; font-size:13.5px; font-weight:800; letter-spacing:0.01em;">기술·견적 상담 1600-5157</div>
   </div>
@@ -5564,7 +5475,7 @@
           </tr>
           <tr style="border-bottom:1px solid #ecece8;">
             <th style="background:#f7f7f5; padding:12px 16px; font-weight:700; color:#141414; border-right:1px solid #ecece8;">원산지 / 공급</th>
-            <td style="padding:12px 16px; color:#27272a;">${String(p.origin || '(주)오라테크 공급').replace(/공식\s*수입원\s*:?\s*/g, '').replace(/공식\s*/g, '')}</td>
+            <td style="padding:12px 16px; color:#27272a;">${String(p.origin || '오라테크 공급').replace(/공식\s*수입원\s*:?\s*/g, '').replace(/공식\s*/g, '')}</td>
           </tr>
           <tr style="border-bottom:1px solid #ecece8;">
             <th style="background:#f7f7f5; padding:12px 16px; font-weight:700; color:#141414; border-right:1px solid #ecece8;">정격 하중</th>
@@ -5790,6 +5701,7 @@
 
   ${typeof buildLineupComparisonHtml === "function" ? buildLineupComparisonHtml(code, themePrimary, themeLightBg) : ""}
   ${typeof buildQnaRebuttalHtml === "function" ? buildQnaRebuttalHtml(code, pullCap, doublePull, engine, brakeSystem, themePrimary) : ""}
+  ${typeof buildInstallProofTrustHtml === "function" ? buildInstallProofTrustHtml(code, p, themePrimary, themeLightBg) : ""}
 
   <!-- SECTION 14: 자주 묻는 질문 -->
   <div class="ora-sec" style="padding:52px 36px; background:#ffffff; border-bottom:1px solid #e4e4e0;">
@@ -5845,7 +5757,7 @@
 
       <div class="ora-flex-between" style="background:#093268; color:#ffffff; border-radius:6px; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div style="text-align:left;">
-          <div style="font-size:12.5px; color:#bfdbfe; font-weight:600;">(주)오라테크 기술영업 · 자체 정비실</div>
+          <div style="font-size:12.5px; color:#bfdbfe; font-weight:600;">오라테크 기술영업 · 자체 정비실</div>
           <div style="font-size:21px; font-weight:800; color:#ffffff; margin-top:3px;">대표전화 1600-5157</div>
         </div>
         <div style="text-align:right;">
@@ -5857,7 +5769,7 @@
   </div>
 
 </div>
-<!-- ==================== (주)오라테크 제품 상세페이지 끝 ==================== -->`;
+<!-- ==================== 오라테크 제품 상세페이지 끝 ==================== -->`;
 
       document.getElementById('previewContainer').innerHTML = curHtml;
       const pb = document.getElementById('previewBadge');
@@ -6680,7 +6592,7 @@
             { badge: "BEST 인기", name: "2. [VF-150] 산림 집재 실속 세트", desc: "본체 + 전용 와이어/로프 풀장착 + 초커 슬링 + 안전 샤클 2개", extraPrice: "+ 380,000원" },
             { badge: "풀세트 추천", name: "3. [VF-150] 2.84톤 배력 풀세트", desc: "본체 + 전용 로프 + 산림 도르래 블록 + 슬링 2개 + 단조 샤클 세트", extraPrice: "+ 680,000원" }
           ],
-          b2bNotice: "산림청·산림조합 공식 납품처 (주)오라테크 | 전자세금계산서·나라장터(G2B) 견적 즉시 발행 (1600-5157)"
+          b2bNotice: "산림청·산림조합 공식 납품처 오라테크 | 전자세금계산서·나라장터(G2B) 견적 즉시 발행 (1600-5157)"
         },
         'VF-155': {
           tagline: "혼다 4행정 엔진 + 이탈리아 자동정렬 드럼 [VF-155]",
@@ -7194,7 +7106,7 @@
 [분석 대상 제품 절대 제원 - 상세페이지 제원표에 실제로 표시되는 값]
 - 모델명: ${curProduct.code} (${curProduct.name})
 - 카테고리: ${curProduct.category}
-- 원산지/제조사: ${curProduct.origin || '(주)오라테크 공식 수입'}
+- 원산지/제조사: ${curProduct.origin || '오라테크 공식 수입'}
 ${specLines}
 
 [원고 품질 & 분량 다이어트 규칙 - 가장 중요]
@@ -7255,7 +7167,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
     { "q": "Q1. [${curProduct.code}] 실제 정격 용량과 도르래 최대 용량은?", "a": "핵심 수치 포함 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q2. 작업 중 멈췄을 때 하중이 밀리지 않는 안전장치가 있나요?", "a": "제동 방식 핵심 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q3. 동력원 관리 및 연속 사용 시 주의할 점은?", "a": "동력원(${curProduct.engine}) 운용 핵심 1~2문장 즉답 (50~60자 이내)" },
-    { "q": "Q4. 세금계산서 발행과 A/S 부품 수급은 어떻게 되나요?", "a": "(주)오라테크 직접 A/S·순정부품 보유·당일 전자세금계산서 안내 (50~60자 이내)" },
+    { "q": "Q4. 세금계산서 발행과 A/S 부품 수급은 어떻게 되나요?", "a": "오라테크 직접 A/S·순정부품 보유·당일 전자세금계산서 안내 (50~60자 이내)" },
     { "q": "Q5. 현장 설치·고정은 어디에 어떻게 하나요?", "a": "고정 방식과 소요 시간 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q6. 소모품 점검 주기는 어떻게 되나요?", "a": "핵심 소모품 점검 기준 1~2문장 즉답 (50~60자 이내)" },
     { "q": "Q7. 현장에서 가장 주의해야 할 사용 수칙은?", "a": "안전 수칙 핵심 1~2문장 즉답 (50~60자 이내)" },
@@ -8262,7 +8174,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       if (apiKey || canUseServerProxy) {
         appendChat('ai', `Gemini [${getSelectedAiModel()}] AI가 요청사항을 분석하여 상세페이지 섹션을 정밀 리터칭 중입니다...`);
         try {
-          const prompt = `당신은 (주)오라테크 스마트스토어 상세페이지 수석 엔지니어입니다.
+          const prompt = `당신은 오라테크 스마트스토어 상세페이지 수석 엔지니어입니다.
 현재 제품: [${curProduct.code}] ${curProduct.name} (정격: ${curProduct.pull || curProduct.cap}, 동력: ${curProduct.engine})
 현재 메인 카피: "${curProduct.tagline}"
 현재 서브 카피: "${curProduct.subTagline}"
@@ -8539,7 +8451,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       ctx.strokeRect(50, 48, 420, 46);
       ctx.fillStyle = '#fbbf24';
       ctx.font = 'bold 22px "Pretendard", "Malgun Gothic", sans-serif';
-      ctx.fillText('(주)오라테크 공식 엔지니어링 정밀 스펙 보증', 68, 79);
+      ctx.fillText('오라테크 공식 엔지니어링 정밀 스펙 보증', 68, 79);
 
       // 메인 타이틀
       ctx.fillStyle = '#ffffff';
@@ -8551,7 +8463,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = 'bold 26px "Pretendard", "Malgun Gothic", sans-serif';
-      ctx.fillText(`${p.name || code} · ${p.origin || '(주)오라테크 공식 수입 정품'}`, 50, 212);
+      ctx.fillText(`${p.name || code} · ${p.origin || '오라테크 공식 수입 정품'}`, 50, 212);
 
       // 제품 실물 사진 우측 상단 합성 시도
       const baseImgUrl = p.images?.collection || p.images?.mainClear || '';
@@ -8623,7 +8535,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
       ctx.strokeRect(50, 855, 900, 95);
       ctx.fillStyle = '#fbbf24';
       ctx.font = '900 28px "Pretendard", "Malgun Gothic", sans-serif';
-      ctx.fillText('📞 (주)오라테크 기술영업·관공서 발주 직통: 1600-5157 / 02-2266-0989', 80, 913);
+      ctx.fillText('📞 오라테크 기술영업·관공서 발주 직통: 1600-5157 / 02-2266-0989', 80, 913);
 
       const dataUrl = canvas.toDataURL('image/png');
       updateMainImage(dataUrl);
@@ -8997,12 +8909,12 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         { q: 'Q1. 로프는 최대 몇 미터까지 연결할 수 있나요?', a: `캡스턴 방식은 로프가 드럼에 쌓이지 않아 50m·100m·300m 제한 없이 ${pullCap} 힘을 동일하게 유지합니다.` },
         { q: 'Q2. 일반 나일론 줄이나 철사 와이어를 써도 되나요?', a: '절대 안 됩니다. 철 와이어는 드럼 손상, 일반 밧줄은 탄성 위험이 있어 반드시 전용 저신율 폴리에스터 로프를 사용하십시오.' },
         { q: isBattery ? 'Q3. 배터리 1회 충전 시 몇 분 작업하나요?' : 'Q3. 연료는 오일을 섞어 넣어야 하나요?', a: isBattery ? '표준 작업 약 35~45분, 대용량 약 60~90분 연속 가동되며 예비 배터리 1초 교체로 종일 작업 가능합니다.' : '혼다 정품 4행정이므로 일반 자동차용 무연휘발유만 넣고 4행정 오일은 별도 주입구에 채우면 됩니다.' },
-        { q: 'Q4. 세금계산서 발행과 직접 A/S가 바로 되나요?', a: '(주)오라테크는 오후 3시 이전 당일 화물 상차, 전자세금계산서 즉시 발행 및 자체 직영 정비실 A/S를 보증합니다.' }
+        { q: 'Q4. 세금계산서 발행과 직접 A/S가 바로 되나요?', a: '오라테크는 오후 3시 이전 당일 화물 상차, 전자세금계산서 즉시 발행 및 자체 직영 정비실 A/S를 보증합니다.' }
       ] : [
         { q: `Q1. 일반 현장 전원으로 바로 작동하나요?`, a: `${engine.includes('220V') ? '일반 가정·현장 단상 220V 콘센트에 바로 꽂아 작동하며(연장선은 2.5sq 이상 권장)' : '사양에 맞는 전원/배터리 연결 즉시 가동되며'}, 현장 설치도 간편합니다.` },
         { q: 'Q2. 작업 중 정전이나 전원 차단이 나면 짐이 떨어지나요?', a: '스위치를 놓거나 정전이 발생하면 0.05초 내에 전자식·기계식 브레이크가 즉시 잠겨 밀림 없이 고정됩니다.' },
         { q: 'Q3. 표기 하중보다 무거울 때 두 배로 당길 수 있나요?', a: `동봉/옵션 도르래로 복선(2:1) 세팅하시면 부하가 절반씩 분산되어 ${doublePull}까지 안전하게 끌어올립니다.` },
-        { q: 'Q4. 관공서 비교견적서와 A/S 부품 수급이 가능한가요?', a: '전자세금계산서 당일 발행·나라장터 규격서 5분 발급 및 (주)오라테크 자체 정비실 순정부품 A/S를 전담 지원합니다.' }
+        { q: 'Q4. 관공서 비교견적서와 A/S 부품 수급이 가능한가요?', a: '전자세금계산서 당일 발행·나라장터 규격서 5분 발급 및 오라테크 자체 정비실 순정부품 A/S를 전담 지원합니다.' }
       ];
 
       const priceLabel = p.price ? Number(p.price).toLocaleString() + '원' : 'B2B 특가 상담 (1600-5157)';
@@ -9013,7 +8925,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         : (isDocma ? '이탈리아 DOCMA 산림 윈치' : '캐나다 포터블 혼다 엔진 윈치'))));
 
       return {
-        p, code, name: p.name || code, origin: p.origin || '(주)오라테크 공식 수입 정품', priceLabel, categoryBadge,
+        p, code, name: p.name || code, origin: p.origin || '오라테크 공식 수입 정품', priceLabel, categoryBadge,
         isBattery, isHoist, isSpecialTruck, isHydraulicOrManual, isElectric, isEngine, isPortableWinchCo, isDocma,
         heroImg, modelBasicKitImg, multiAngleImgs, cadImg, hwMacros, accCards, cleanScenes,
         pullCap, doublePull, triplePull, maxPull, weight, speed, engine, ropeSpec, dimensions,
@@ -9051,7 +8963,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         : `저가 직구·모조품과 비교되는 실측 출력과 오라테크 직영 순정부품 A/S를 한 대에 담았습니다.`;
 
       const fallbackCopy = {
-        kicker: `(주)오라테크 공식 정품 · ${code}`,
+        kicker: `오라테크 공식 정품 · ${code}`,
         h1: baseHeadline,
         h2: smartTrimCopy(`정격 ${pullCap} (배력 ${doublePull}) · ${engine.split('(')[0].trim()}`, 48),
         sub: baseSub,
@@ -9060,7 +8972,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         sceneCopy: cleanPrompt ? smartTrimCopy(`${cleanPrompt} — ${code} 현장의 악조건에서도 멈추지 않는 정품 내구성`, 96) : `산림·전력·건설·특장 현장에서 운용되는 ${code}의 실제 작업 모습입니다.`,
         buyingCheckpoint: `구매 전 꼭 확인하세요: ${code}는 오후 3시 이전 결제 시 당일 경동화물·택배 직발송되며, 관공서·기업 비교견적서 및 전자세금계산서를 5분 내 즉시 발행해 드립니다.`,
         bullets: [`정격 ${pullCap}`, engine.split('(')[0].trim().slice(0, 20), `중량 ${weight}`],
-        cta: `(주)오라테크 직영 출고 · 기술영업 직통 1600-5157`,
+        cta: `오라테크 직영 출고 · 기술영업 직통 1600-5157`,
         imagenScene: isBattery
           ? `Photorealistic industrial editorial photograph of a clean modern underground concrete utility tunnel or quiet green forest work zone, heavy-duty steel rigging rope, dramatic crisp daylight, clean cinematic composition, no text, no watermarks`
           : ((isElectric || isHoist)
@@ -9077,7 +8989,7 @@ D. 담백한 명사형 종결 또는 짧은 존댓말 단문. 느낌표·이모�
         fallbackCopy.h1 = `[${code}] 공식 상세 정밀 제원`;
         fallbackCopy.h2 = `관공서·G2B·현장 발주 제출용 실측 제원표`;
       } else if (presetType === 'TRUST_BANNER') {
-        fallbackCopy.h1 = `(주)오라테크 공식 수입 정품 출고 보증`;
+        fallbackCopy.h1 = `오라테크 공식 수입 정품 출고 보증`;
         fallbackCopy.h2 = `당일 오후 3시 화물 상차 · 전자세금계산서 · 직영 정비실`;
       }
 
@@ -9390,7 +9302,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
                 : `<div style="padding:52px 24px;background:#F1F5F9;border-radius:12px;color:#0F172A;font-size:20px;font-weight:900;margin-bottom:14px;">[${escPosterHtml(ctx.code)}] ${escPosterHtml(ctx.name)}</div>`}
               <div style="display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:11px 16px;color:#0F172A;">
                 <span style="font-size:13.5px;font-weight:900;">■ 공식 모델: ${escPosterHtml(ctx.code)} (${escPosterHtml(ctx.name)})</span>
-                <span style="background:${pal.primary};color:#FFFFFF;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:999px;">(주)오라테크 정품 보증</span>
+                <span style="background:${pal.primary};color:#FFFFFF;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:999px;">오라테크 정품 보증</span>
               </div>
             </div>
           </div>
@@ -9605,7 +9517,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         <!-- OFFICIAL FOOTER -->
         <div style="background:linear-gradient(120deg,#051434 0%,#0F3D99 100%);color:#FFFFFF;padding:30px 36px;display:flex;justify-content:space-between;align-items:center;gap:20px;">
           <div>
-            <div style="font-size:11.5px;font-weight:900;color:#7DD3FC;margin-bottom:4px;">(주)오라테크 직영 출고 · 서울 전시장 및 자체 정비실</div>
+            <div style="font-size:11.5px;font-weight:900;color:#7DD3FC;margin-bottom:4px;">오라테크 직영 출고 · 서울 전시장 및 자체 정비실</div>
             <div style="font-size:20px;font-weight:900;margin-bottom:4px;">평일 오후 3시 이전 결제 건 당일 경동화물·택배 직발송</div>
             <div style="font-size:13px;color:#DBEAFE;">국세청 전자세금계산서 · 관공서/G2B 비교견적 5분 발급 · 순정부품 100% 보유</div>
           </div>
@@ -10489,7 +10401,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       const prevText = btnEl ? btnEl.innerText : '';
       if (btnEl) { btnEl.disabled = true; btnEl.innerText = '⏳ 작성중...'; }
       try {
-        const prompt = `당신은 (주)오라테크 산업기계 상세페이지 수석 카피라이터입니다.
+        const prompt = `당신은 오라테크 산업기계 상세페이지 수석 카피라이터입니다.
 제품: [${curProduct?.code}] ${curProduct?.name} (정격: ${curProduct?.pull || curProduct?.cap}, 동력: ${curProduct?.engine})
 아래 1개 섹션의 제목과 본문을 AI 상투어·번역체('극대화','혁신적','솔루션','경험해보세요','아키텍처','메커니즘','리깅','인터록','턴키','퍼포먼스') 없이 훨씬 직관적이고 설득력 있는 한국어 B2B 현장 실무 단문으로 재작성하세요.
 기존 제목: ${currentHead}
@@ -10836,7 +10748,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         if (zip) {
           zip.file(
             'README_스마트스토어_업로드순서.txt',
-            `[(주)오라테크 스마트스토어 업로드 패키지 — ${code}]\n\n` +
+            `[오라테크 스마트스토어 업로드 패키지 — ${code}]\n\n` +
             `1. 00_1000x1000_대표썸네일_${code}.jpg : 상품 등록 > 대표 이미지\n` +
             `2. 01~${String(chunks.length).padStart(2, '0')}번 상세페이지 파트 JPG : 스마트에디터 ONE 본문에 순서대로 드래그 & 드롭\n` +
             `   (모든 파트가 DOM 섹션 경계 기준 ≤2,000px @2x Retina로 분할되어 글자 잘림 및 네이버 리사이즈 화질 저하 0%)\n\n` +
@@ -10929,7 +10841,8 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       slopeSim: false,          // 5. 경사각·견인력 시뮬레이터
       powerCableSim: true,      // 15. 전선 굵기(sq)·전압강하·발전기 / 동력원 연료 규격표
       lineupCompare: true,      // 8. 자사 라인업 1:3 비교표
-      qnaRebuttal: false        // 10. 톡톡/구매평 4대 의구심 팩트체크
+      qnaRebuttal: false,       // 10. 톡톡/구매평 4대 의구심 팩트체크
+      installProof: true        // [신규 4번] 실제 시공 실적 4컷 + 직영 정비실 신뢰 블록
     };
     window.oraFunnelTrackMode = 'auto'; // 'auto' | 'instant' | 'consult' | 'gov'
 
@@ -10947,7 +10860,8 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         slopeSim: 'chkToggleSlopeSim',
         powerCableSim: 'chkTogglePowerCableSim',
         lineupCompare: 'chkToggleLineupCompare',
-        qnaRebuttal: 'chkToggleQnaRebuttal'
+        qnaRebuttal: 'chkToggleQnaRebuttal',
+        installProof: 'chkToggleInstallProof'
       };
       Object.keys(map).forEach(k => {
         const el = document.getElementById(map[k]);
@@ -10971,7 +10885,8 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         twoTrackBanner: window.oraSectionToggles.twoTrackBanner !== false,
         categoryKiller: window.oraSectionToggles.categoryKiller !== false,
         universalBlueprint: window.oraSectionToggles.universalBlueprint !== false,
-        mroUpsell: window.oraSectionToggles.mroUpsell !== false
+        mroUpsell: window.oraSectionToggles.mroUpsell !== false,
+        installProof: window.oraSectionToggles.installProof !== false
       };
       if (window.oraCopyDensity === 'compact') {
         window.oraSectionToggles = Object.assign({}, keepV3, {
@@ -11020,7 +10935,8 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         slopeSim: '5. 경사각·견인력 시뮬레이터',
         powerCableSim: '15. 전선굵기·발전기·동력원 규격표',
         lineupCompare: '8. 자사 라인업 1:3 비교표',
-        qnaRebuttal: '10. 톡톡/구매평 팩트체크'
+        qnaRebuttal: '10. 톡톡/구매평 팩트체크',
+        installProof: '[신규 4번] 실제 시공 실적 4컷 + 직영 정비실 신뢰 블록'
       };
       showToast(`${names[key] || key} 섹션이 ${checked ? '켜졌습니다 (ON)' : '숨김 처리되었습니다 (OFF)'}`);
     }
@@ -11572,7 +11488,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
                 <div style="font-weight:900; font-size:14px; color:#0f172a;">공급자: 주식회사 오라테크 (ORA-TECH Co., Ltd.)</div>
                 <div>대표번호: 1600-5157 / 02-2266-0989 | 카카오톡: 오라테크</div>
                 <div>종목: 산업용 윈치·호이스트·산림장비 공식 수입 및 제조</div>
-                <div style="display:inline-block; margin-top:4px; border:2px solid #dc2626; color:#dc2626; font-weight:900; font-size:10px; padding:1px 6px; border-radius:4px;">(주)오라테크 대표이사 직인 날인필</div>
+                <div style="display:inline-block; margin-top:4px; border:2px solid #dc2626; color:#dc2626; font-weight:900; font-size:10px; padding:1px 6px; border-radius:4px;">오라테크 대표이사 직인 날인필</div>
               </div>
             </div>
 
@@ -11643,44 +11559,326 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       const area = document.getElementById('quotePrintableArea');
       if (!area) return;
       const win = window.open('', '_blank', 'width=900,height=800');
-      win.document.write(`<html><head><title>(주)오라테크_${curProduct.code}_공식견적서</title></head><body onload="window.print()">${area.innerHTML}</body></html>`);
+      win.document.write(`<html><head><title>오라테크_${curProduct.code}_공식견적서</title></head><body onload="window.print()">${area.innerHTML}</body></html>`);
       win.document.close();
     }
 
-    // [기능 3] 네이버 쇼핑 SEO 황금 키워드 & 표준 상품명 3안 & 검색태그 10개 추출기
+    // [신규 4번] 실제 시공 실적 사진 4컷 + 직영 정비실 신뢰 블록 (독립 롤백 가능 모듈)
+    function buildInstallProofTrustHtml(code, p, themePrimary, themeLightBg) {
+      if (window.oraSectionToggles && window.oraSectionToggles.installProof === false) return '';
+      const accent = themePrimary || '#1155b0';
+      const tint = themeLightBg || '#f1f5f9';
+      const catText = `${code || ''} ${(p && p.name) || ''} ${(p && (p.cat || p.category)) || ''}`.toUpperCase();
+
+      let groupTitle = '산업 현장 · 윈치·호이스트 실제 납품 및 시공 실적';
+      let photos = [
+        { src: 'ora_assets/gallery/hoist_crane_01.jpg', cap: '공장 호이스트·크레인 현장 설치' },
+        { src: 'ora_assets/gallery/hoist_crane_03.jpg', cap: '중량물 인양 시스템 맞춤 제작' },
+        { src: 'ora_assets/gallery/cargo_01.jpg', cap: '물류·창고 승강 양중 설비 납품' },
+        { src: 'ora_assets/gallery/stage_01.jpg', cap: '공공·특수 현장 정밀 시공 실적' }
+      ];
+
+      if (/무대|공연|극장|조명|STAGE|바텐/.test(catText)) {
+        groupTitle = '무대설비 · 공연장 승강 장치 실제 시공 실적';
+        photos = [
+          { src: 'ora_assets/gallery/stage_01.jpg', cap: '공연장 무대 승강 바텐 시공' },
+          { src: 'ora_assets/gallery/stage_02.jpg', cap: '무대 상부 전동 윈치 시스템' },
+          { src: 'ora_assets/gallery/stage_03.jpg', cap: '다목적 강당 조명·막 승강 설치' },
+          { src: 'ora_assets/gallery/stage_04.jpg', cap: '정밀 제어 무대 기계 현장 납품' }
+        ];
+      } else if (/^SY-|파레트|팔레트|스태커|리프트|덤웨이터|화물|물류|유압/.test(catText)) {
+        groupTitle = '물류 리프트 · 화물 승강 및 운반 설비 실제 시공 실적';
+        photos = [
+          { src: 'ora_assets/gallery/cargo_01.jpg', cap: '물류창고 화물 리프트 현장 설치' },
+          { src: 'ora_assets/gallery/cargo_02.jpg', cap: '고하중 승강기 안전 구조 시공' },
+          { src: 'ora_assets/gallery/dumbwt_01.jpg', cap: '상업·식당 덤웨이터 맞춤 제작' },
+          { src: 'ora_assets/gallery/dumbwt_02.jpg', cap: '스테인리스 소형 화물 승강 납품' }
+        ];
+      } else if (/^KD-|^CWG-|^VC|^VL|호이스트|크레인|체인블럭|체인블록|레버블럭|지브|380V|삼상/.test(catText)) {
+        groupTitle = '공장 호이스트 · 크레인 실제 제작 및 시공 실적';
+        photos = [
+          { src: 'ora_assets/gallery/hoist_crane_01.jpg', cap: '산업 현장 전동 호이스트 설치' },
+          { src: 'ora_assets/gallery/hoist_crane_02.jpg', cap: '공장 천장 크레인·레일 시공' },
+          { src: 'ora_assets/gallery/hoist_crane_04.jpg', cap: '중량물 인양 지브·거더 제작' },
+          { src: 'ora_assets/gallery/hoist_crane_06.jpg', cap: '출고 전 하중 테스트 및 현장 납품' }
+        ];
+      }
+
+      return `
+  <!-- [신규 4번] 실제 시공 실적 4컷 + 직영 정비실 신뢰 블록 -->
+  <div class="ora-sec" data-ora-module="installProof" style="padding:52px 36px; background:#f8fafc; border-bottom:1px solid #e4e4e0; text-align:left;">
+    <div style="max-width:788px; margin:0 auto;">
+      <div style="margin-bottom:22px;">
+        <div style="display:inline-block; font-size:11px; font-weight:800; color:${accent}; background:${tint}; border:1px solid ${accent}33; padding:4px 10px; border-radius:999px; letter-spacing:0.04em; margin-bottom:8px;">
+          ORATECH REAL FIELD PROOF · 실제 납품·시공 실적
+        </div>
+        <h2 class="ora-h2" style="font-size:23px; font-weight:800; color:#0f172a; margin:0 0 6px 0; letter-spacing:-0.02em; word-break:keep-all;">
+          단순 수입·위탁 판매가 아닙니다.<br/>직접 제작·시공하고 수리까지 책임지는 오라테크
+        </h2>
+        <p style="font-size:13.5px; color:#475569; margin:0; line-height:1.6; word-break:keep-all;">
+          ${groupTitle} — 오라테크가 국내 산업 현장에 직접 공급·시공한 실제 사진입니다.
+        </p>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-bottom:20px;">
+        ${photos.map((ph, i) => `
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(15,23,42,0.05);">
+          <div style="aspect-ratio:16/10; width:100%; overflow:hidden; background:#0f172a;">
+            <img src="${ph.src}" alt="${ph.cap}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          </div>
+          <div style="padding:9px 12px; font-size:12px; font-weight:700; color:#1e293b; display:flex; align-items:center; gap:6px; word-break:keep-all;">
+            <span style="display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:999px; background:${accent}; color:#fff; font-size:10px; font-weight:800; flex-shrink:0;">${i + 1}</span>
+            <span>${ph.cap}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px;">
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-top:3px solid ${accent}; border-radius:8px; padding:14px 12px;">
+          <div style="font-size:11px; font-weight:800; color:${accent}; margin-bottom:4px;">01 · 자체 A/S</div>
+          <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:4px; word-break:keep-all;">을지로 직영 정비실</div>
+          <div style="font-size:12px; color:#475569; line-height:1.5; word-break:keep-all;">순정 부품 상시 보유 · 출고 전 작동 검수 및 사후 수리 직접 지원</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-top:3px solid ${accent}; border-radius:8px; padding:14px 12px;">
+          <div style="font-size:11px; font-weight:800; color:${accent}; margin-bottom:4px;">02 · 빠른 공급</div>
+          <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:4px; word-break:keep-all;">오후 3시 당일출고</div>
+          <div style="font-size:12px; color:#475569; line-height:1.5; word-break:keep-all;">평일 15:00 이전 발주 시 서울 직영 재고 화물·택배 즉시 출고</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-top:3px solid ${accent}; border-radius:8px; padding:14px 12px;">
+          <div style="font-size:11px; font-weight:800; color:${accent}; margin-bottom:4px;">03 · B2B·조달</div>
+          <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:4px; word-break:keep-all;">관공서 서류 완벽 대응</div>
+          <div style="font-size:12px; color:#475569; line-height:1.5; word-break:keep-all;">전자세금계산서 즉시 발행 · 비교견적서·규격서 지원 (1600-5157)</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+    }
+
+    // [신규 6번] 스마트스토어 1페이지 SEO 등록 패키지 (전 카테고리 정밀 분류: 50자 상품명 3안 · 태그 10개 · 옵션/추가상품 · 이미지 ALT)
     function generateSeoKeywords() {
       const p = curProduct;
       if (!p) return;
-      const code = p.code;
-      const cleanName = (p.name || '').replace(/\([^)]*\)/g, '').trim();
-      const cap = (p.pull || p.cap || '').split('(')[0].trim();
-      const isDocma = code.startsWith('VF-');
-      const isBattery = code === 'PCW-3000LI' || code === 'APW-6000';
-      const isPcw = code.startsWith('PCW-') && !isBattery;
+      const code = String(p.code || '').trim();
+      const rawName = String(p.name || '').trim();
+      const cleanName = rawName.replace(/\([^)]*\)/g, '').trim();
+      const cap = String(p.pull || p.cap || '').split('(')[0].trim();
+      const engine = String(p.engine || '').split('(')[0].trim();
+      const catText = `${code} ${rawName} ${p.cat || ''} ${p.category || ''} ${engine}`.toUpperCase();
 
-      const titles = [
-        `[오라테크 공식정품] ${code} ${cleanName} ${cap} ${isDocma ? '이탈리아 도크마 산림 벌목 집재 엔진윈치' : (isBattery ? '무선 충전식 배터리 캡스턴 윈치' : (isPcw ? '캐나다 포터블 혼다 엔진 캡스턴 윈치' : '산업용 건설 고층 자재양중 전동윈치 호이스트'))}`,
-        `당일발송 ${code} 정격 ${cap} ${cleanName} (${(p.engine || '').split('(')[0].trim()}) 관공서 세금계산서`,
-        `${code} ${cap} ${isDocma || isPcw ? '산림청 벌목 원목집재 송전선 케이블포설 엔진윈치' : '건설현장 비계 인테리어 자재인양기 윈치'} 오라테크`
-      ];
+      // 전 카테고리 정밀 분류
+      let catKey = 'electric_winch';
+      let catLabel = '전동윈치·자재양중';
+      if (code.toUpperCase().startsWith('VF-') || /DOCMA|도크마/.test(catText)) {
+        catKey = 'docma'; catLabel = '이탈리아 도크마 산림 엔진윈치';
+      } else if (code.toUpperCase() === 'PCW-3000LI' || code.toUpperCase().startsWith('APW-') || /배터리|충전식|82V|리튬/.test(catText)) {
+        catKey = 'battery'; catLabel = '무선 배터리 캡스턴 윈치';
+      } else if (code.toUpperCase().startsWith('PCW-') || /혼다|엔진윈치|가솔린|GX50|GX35|벌목/.test(catText)) {
+        catKey = 'honda_engine'; catLabel = '혼다 4행정 산림·벌목 엔진윈치';
+      } else if (/^DV-|^DC-|12V|24V|차량|특장|셀프로더|구난|오프로드/.test(catText)) {
+        catKey = 'vehicle_dc'; catLabel = '차량·특장 12V/24V DC 윈치';
+      } else if (/^VC|^VL|체인블럭|체인블록|레버블럭|레버블록|수동호이스트/.test(catText)) {
+        catKey = 'chain_block'; catLabel = '체인블럭·레버블럭 (수동 인양)';
+      } else if (/^SY-|파레트|팔레트|스태커|핸드파레트|테이블리프트|유압/.test(catText)) {
+        catKey = 'pallet_hydraulic'; catLabel = '유압 핸드파레트·물류 리프트';
+      } else if (/^KD-|^CWG-|호이스트|크레인|지브|트롤리|380V|삼상/.test(catText)) {
+        catKey = 'hoist_crane'; catLabel = '산업용 전동호이스트·크레인';
+      } else if (/수동윈치|핸드윈치|스텐윈치|BHW|HW-/.test(catText)) {
+        catKey = 'manual_winch'; catLabel = '수동·스테인리스 핸드윈치';
+      }
 
-      const tags = isDocma
-        ? [`#${code}`, '#엔진윈치', '#산림윈치', '#벌목윈치', '#포터블윈치', '#이탈리아도크마', '#원목집재기', '#휴대용윈치', '#가솔린윈치', '#오라테크']
-        : (isPcw || isBattery
-          ? [`#${code}`, '#포터블윈치', '#엔진윈치', '#캡스턴윈치', '#혼다엔진윈치', '#배터리윈치', '#산림벌목윈치', '#케이블포설기', '#구난윈치', '#오라테크']
-          : [`#${code}`, '#전동윈치', '#미니윈치', '#220V윈치', '#전동호이스트', '#자재양중기', '#건설윈치', '#듀크윈치', '#체인호이스트', '#오라테크']);
+      const trim50 = (str) => {
+        const s = String(str || '').replace(/\s+/g, ' ').trim();
+        return s.length <= 50 ? s : s.slice(0, 49).trim();
+      };
+
+      const presets = {
+        docma: {
+          titles: [
+            trim50(`오라테크 정품 도크마 ${code} ${cap} 이탈리아 산림 벌목 엔진윈치`),
+            trim50(`당일출고 ${code} ${cap} 도크마 산림 원목집재 드럼 엔진윈치`),
+            trim50(`도크마 ${code} ${cap} 산림청 벌목 휴대용 가솔린 엔진윈치 오라테크`)
+          ],
+          tags: [`#${code}`, '#도크마엔진윈치', '#산림윈치', '#벌목윈치', '#원목집재기', '#이탈리아도크마', '#엔진윈치', '#휴대용윈치', '#가솔린윈치', '#오라테크'],
+          options: [
+            '기본 구성: 본체 정품 + 한글 매뉴얼 + 출고 검수',
+            '추천 옵션①: 스윙 활차(도르래) 추가 (+견인력 2배 증폭)',
+            '추천 옵션②: 전용 저신율 폴리에스터 로프 50m / 100m',
+            '추천 옵션③: 고정 슬링벨트 2m + 카라비너 + 운반 캐리어'
+          ],
+          alt: `오라테크 정품 이탈리아 도크마 ${code} 정격 ${cap} 산림 벌목 원목집재용 엔진윈치 본체 및 제원 안내, 서울 직영 정비실 검수·당일출고`
+        },
+        battery: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 무선 충전식 배터리 캡스턴 윈치`),
+            trim50(`당일출고 ${code} ${cap} 무매연 저소음 리튬 배터리 포터블 윈치`),
+            trim50(`${code} ${cap} 산림 벌목 실내 관공서 무선 배터리 윈치 오라테크`)
+          ],
+          tags: [`#${code}`, '#배터리윈치', '#충전식윈치', '#무선윈치', '#포터블윈치', '#캡스턴윈치', '#무매연윈치', '#산림벌목윈치', '#관공서윈치', '#오라테크'],
+          options: [
+            '기본 구성: 본체 + 배터리/충전기 기본 패키지',
+            '추천 옵션①: 추가 예비 리튬 배터리팩 (장시간 현장 연속작업)',
+            '추천 옵션②: 스윙 활차(도르래) + 전용 저신율 로프 50m/100m',
+            '추천 옵션③: 전용 백팩 캐리어 + 슬링벨트 세트'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 무매연 무선 충전식 배터리 캡스턴 윈치 상세 제원 및 구성, 서울 직영 정비실 A/S 지원`
+        },
+        honda_engine: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 혼다 4행정 산림 벌목 엔진윈치`),
+            trim50(`당일출고 ${code} ${cap} 캐나다 포터블 혼다 엔진 캡스턴 윈치`),
+            trim50(`${code} ${cap} 원목집재 케이블포설 휴대용 엔진윈치 오라테크`)
+          ],
+          tags: [`#${code}`, '#포터블윈치', '#혼다엔진윈치', '#엔진윈치', '#캡스턴윈치', '#산림벌목윈치', '#원목집재기', '#케이블포설기', '#구난윈치', '#오라테크'],
+          options: [
+            '기본 구성: 본체 정품 + 2m 고정 슬링 + 출고 시동 검수',
+            '추천 옵션①: 스윙 활차(도르래) 1개 추가 (견인력 2배 증폭)',
+            '추천 옵션②: 전용 저신율 더블브레이드 로프 50m / 100m',
+            '추천 옵션③: 스키딩콘(원목 걸림방지) + 전용 백팩/하드케이스'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 혼다 4행정 엔진 포터블 캡스턴 윈치, 산림 벌목·케이블 포설용 상세 스펙 및 직영 정비 보증`
+        },
+        vehicle_dc: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 차량용 특장 셀프로더 DC 윈치`),
+            trim50(`당일출고 ${code} ${cap} 12V 24V 구난 렉카 트럭 전동윈치`),
+            trim50(`${code} ${cap} 특장차 오프로드 구난 와이어 전동윈치 오라테크`)
+          ],
+          tags: [`#${code}`, '#차량용윈치', '#특장윈치', '#셀프로더윈치', '#12V윈치', '#24V윈치', '#렉카윈치', '#구난윈치', '#트럭윈치', '#오라테크'],
+          options: [
+            '기본 구성: DC 윈치 본체 + 유선 리모컨 + 롤러 페어리드',
+            '추천 옵션①: 장거리 무선 리모컨 키트 (1인 상하차 필수)',
+            '추천 옵션②: 전용 마운팅 플레이트 + 스내치블럭(도르래)',
+            '추천 옵션③: 고강도 합성섬유 로프(다이니마) 업그레이드'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 차량·특장·셀프로더용 12V/24V DC 전동윈치 제원 및 배선 안내, 세금계산서 발행`
+        },
+        chain_block: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 산업용 수동 체인블럭 호이스트`),
+            trim50(`당일출고 ${code} ${cap} 현장 중량물 인양 체인블록 레버블럭`),
+            trim50(`${code} ${cap} 공장 건설 중장비 수동 체인블럭 오라테크`)
+          ],
+          tags: [`#${code}`, '#체인블럭', '#체인블록', '#레버블럭', '#수동호이스트', '#체인호이스트', '#중량물인양', '#공장호이스트', '#건설현장장비', '#오라테크'],
+          options: [
+            '기본 구성: 본체 + 표준 양정 로드체인 (3m 기준)',
+            '추천 옵션①: 양정 연장 맞춤 제작 (5m / 6m / 10m)',
+            '추천 옵션②: H빔용 플레인/기어드 트롤리 세트',
+            '추천 옵션③: H빔 클램프 + 라운드 슬링벨트'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 산업용 수동 체인블럭·레버블럭 정밀 제원표 및 안전 하중 안내, 당일출고`
+        },
+        pallet_hydraulic: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 고하중 유압 핸드 파레트 트럭`),
+            trim50(`당일출고 ${code} ${cap} 물류창고 공장 핸드파레트 자키 리프트`),
+            trim50(`${code} ${cap} 우레탄바퀴 유압 파레트트럭 스태커 오라테크`)
+          ],
+          tags: [`#${code}`, '#핸드파레트', '#파레트트럭', '#유압자키', '#물류운반차', '#핸드자키', '#스태커', '#창고장비', '#중량물운반', '#오라테크'],
+          options: [
+            '기본 구성: 표준 포크폭(550mm/685mm) 선택 + 우레탄 바퀴',
+            '추천 옵션①: 저소음 나일론/고무 바퀴 교체 옵션',
+            '추천 옵션②: 계량 저울 일체형 / 롱포크(1500mm) 모델 상담',
+            '추천 옵션③: 예비 유압 씰 키트 & 정기 점검 안내'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 물류창고·공장용 고하중 유압 핸드 파레트 트럭 상세 규격 및 화물 출고 안내`
+        },
+        hoist_crane: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 산업용 전동호이스트 크레인 윈치`),
+            trim50(`당일출고 ${code} ${cap} 공장 창고 자재양중 전동 호이스트`),
+            trim50(`${code} ${cap} 단상 220V 삼상 380V 전동호이스트 오라테크`)
+          ],
+          tags: [`#${code}`, '#전동호이스트', '#와이어호이스트', '#체인호이스트', '#공장호이스트', '#전동윈치', '#자재양중기', '#크레인호이스트', '#산업용윈치', '#오라테크'],
+          options: [
+            '기본 구성: 호이스트 본체 + 유선 펜던트 스위치 + 와이어/체인',
+            '추천 옵션①: 산업용 무선 리모컨 세트 (원거리 1인 제어)',
+            '추천 옵션②: H빔 전동/수동 트롤리 또는 회전 지브 거치대',
+            '추천 옵션③: 연장 전원 케이블 / 2줄 도르래 후크 키트'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 공장·건설현장용 산업용 전동호이스트 상세 제원, 직영 정비실 검수 및 세금계산서 발행`
+        },
+        manual_winch: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 자동브레이크 수동 핸드 윈치`),
+            trim50(`당일출고 ${code} ${cap} 무전원 산업용 스테인리스 수동윈치`),
+            trim50(`${code} ${cap} 보트 농장 창고 안전 수동 핸드윈치 오라테크`)
+          ],
+          tags: [`#${code}`, '#수동윈치', '#핸드윈치', '#스텐윈치', '#자동브레이크윈치', '#와이어윈치', '#무전원윈치', '#보트윈치', '#소형윈치', '#오라테크'],
+          options: [
+            '기본 구성: 자동 브레이크 수동윈치 본체 (와이어 별매/포함 확인)',
+            '추천 옵션①: 규격 아연도금/스테인리스 와이어로프 + 안전후크',
+            '추천 옵션②: 벽면/파이프 고정 브라켓 + 앙카볼트 세트',
+            '추천 옵션③: 방향 전환용 가이드 도르래(시브)'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} 자동브레이크 수동 핸드윈치 상세 치수 및 설치 안내, 당일출고`
+        },
+        electric_winch: {
+          titles: [
+            trim50(`오라테크 정품 ${code} ${cap} 220V 소형 전동윈치 자재양중기`),
+            trim50(`당일출고 ${code} ${cap} ${cleanName} 건설 현장 전동윈치`),
+            trim50(`${code} ${cap} 단상 220V 비계 인테리어 전동윈치 오라테크`)
+          ],
+          tags: [`#${code}`, '#전동윈치', '#220V윈치', '#소형전동윈치', '#미니윈치', '#자재양중기', '#건설윈치', '#전동호이스트', '#인테리어양중기', '#오라테크'],
+          options: [
+            '기본 구성: 전동윈치 본체 + 기본 와이어로프 + 유선 스위치',
+            '추천 옵션①: 무선 리모컨 세트 (옥상·고층 1인 양중 필수)',
+            '추천 옵션②: 비계·파이프 전용 클램프 / 거치대 브라켓',
+            '추천 옵션③: 2줄 복선 도르래 후크 + 슬링벨트 2m'
+          ],
+          alt: `오라테크 정품 ${code} 정격 ${cap} ${cleanName} 단상 220V 건설·인테리어 자재양중 전동윈치 상세 스펙 및 직영 A/S 보증`
+        }
+      };
+
+      const cfg = presets[catKey] || presets.electric_winch;
+      const escAttr = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const optionsText = cfg.options.join('\n');
+      const tagsPlain = cfg.tags.join(',').replace(/#/g, '');
 
       const box = document.getElementById('seoResultBox');
       if (box) {
         box.innerHTML = `
-          <div class="space-y-2 text-[11px]">
-            <div class="font-bold text-amber-300">📌 네이버 쇼핑 상위노출 추천 상품명 3안 (클릭 시 복사):</div>
-            ${titles.map(t => `<div onclick="navigator.clipboard.writeText('${t.replace(/'/g, '')}'); showToast('추천 상품명이 복사되었습니다!');" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded p-2 cursor-pointer text-slate-200 transition">${t} <span class="text-amber-400 font-bold ml-1">[복사]</span></div>`).join('')}
-            <div class="font-bold text-emerald-400 pt-1">🏷️ 스마트스토어 검색 태그 10개 (원클릭 복사):</div>
-            <div onclick="navigator.clipboard.writeText('${tags.join(',').replace(/#/g, '')}'); showToast('검색 태그 10개가 복사되었습니다!');" class="bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 rounded p-2 cursor-pointer text-emerald-300 font-mono transition">${tags.join(' ')} <span class="text-white font-bold ml-1">[태그 전체복사]</span></div>
+          <div class="space-y-2.5 text-[11px]">
+            <div class="flex items-center justify-between bg-emerald-950/60 border border-emerald-500/40 rounded-lg px-2.5 py-1.5">
+              <span class="font-black text-emerald-300">🎯 자동 판별 카테고리</span>
+              <span class="font-bold text-white">${catLabel}</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-black text-amber-300">① 50자 이내 SEO 상품명 3안 (클릭 시 복사)</div>
+              ${cfg.titles.map((t, idx) => `
+                <div onclick="navigator.clipboard.writeText('${escAttr(t)}'); showToast('SEO 상품명 ${idx + 1}안이 복사되었습니다!');" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg p-2 cursor-pointer text-slate-100 transition flex items-start justify-between gap-2">
+                  <span class="leading-snug">${t}</span>
+                  <span class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded ${t.length <= 50 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${t.length}자</span>
+                </div>`).join('')}
+            </div>
+
+            <div class="space-y-1">
+              <div class="font-black text-emerald-400">② 정밀 검색태그 10개 (원클릭 복사)</div>
+              <div onclick="navigator.clipboard.writeText('${escAttr(tagsPlain)}'); showToast('정밀 검색태그 10개가 복사되었습니다!');" class="bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 rounded-lg p-2 cursor-pointer text-emerald-300 font-mono leading-relaxed transition">
+                ${cfg.tags.join(' ')} <span class="text-white font-sans font-bold ml-1">[전체복사]</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-sky-300">③ 객단가 UP 옵션·추가상품 구성표</span>
+                <button type="button" onclick="navigator.clipboard.writeText('${escAttr(optionsText)}'); showToast('옵션·추가상품 구성표가 복사되었습니다!');" class="text-[10px] bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/40 text-sky-200 px-2 py-0.5 rounded font-bold">복사</button>
+              </div>
+              <div class="bg-slate-900 border border-sky-500/30 rounded-lg p-2 space-y-1 text-slate-200">
+                ${cfg.options.map(opt => `<div class="leading-snug">• ${opt}</div>`).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-purple-300">④ 이미지 ALT 요약문 (네이버 쇼핑 검색용)</span>
+                <button type="button" onclick="navigator.clipboard.writeText('${escAttr(cfg.alt)}'); showToast('이미지 ALT 요약문이 복사되었습니다!');" class="text-[10px] bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/40 text-purple-200 px-2 py-0.5 rounded font-bold">복사</button>
+              </div>
+              <div class="bg-slate-900 border border-purple-500/30 rounded-lg p-2 text-slate-300 leading-snug">${cfg.alt}</div>
+            </div>
           </div>`;
       }
-      showToast(`[${code}] 네이버 쇼핑 SEO 상품명 & 태그 추출 완료!`);
+      showToast(`[${code}] 스마트스토어 1페이지 SEO 패키지 생성 완료!`);
     }
 
     // [기능 6] 스마트스토어 대량 등록용 엑셀(CSV) 일괄 다운로드 (166종 전체 또는 현재 카테고리)
@@ -11699,10 +11897,10 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
           `"${cleanTitle.replace(/"/g, '""')}"`,
           price,
           '99',
-          '"(주)오라테크 자체 정비실 수리 및 부품 상시 보유"',
+          '"오라테크 자체 정비실 수리 및 부품 상시 보유"',
           '1600-5157',
           '"상세설명참조"',
-          '"(주)오라테크 공식수입/제조"',
+          '"오라테크 공식수입/제조"',
           it.code,
           `"${tags}"`
         ].join(',');
@@ -12667,7 +12865,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         : '';
 
       ta.value = `[주식회사 오라테크 공식 견적 및 출고 안내]
-안녕하십니까, ${recipient}! 방금 통화드린 윈치·호이스트 전문기업 (주)오라테크입니다.
+안녕하십니까, ${recipient}! 방금 통화드린 윈치·호이스트 전문기업 오라테크입니다.
 문의하신 현장 작업 조건에 100% 부합하는 정품 견적을 안내해 드립니다.
 
 ■ 추천 모델: [${p.code}] ${p.name}
@@ -12686,7 +12884,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 • 법인카드 / 네이버 스마트스토어 결제 / 계좌이체 모두 가능합니다.
 
 사업자등록증을 카카오톡(오라테크) 또는 1600-5157로 주시면 세금계산서 발행 및 출고 송장을 바로 보내드리겠습니다. 감사합니다!
-- (주)오라테크 기술영업부 (대표: 1600-5157 / 직통: 02-2266-0989) -`;
+- 오라테크 기술영업부 (대표: 1600-5157 / 직통: 02-2266-0989) -`;
     }
 
     function copyOneMinQuoteText() {
@@ -12737,7 +12935,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 • 화면 자막: "손 놓는 즉시 100% 자동 잠금! 역회전 추락 걱정 끝"
 
 [12~15초 · 정품 명판 & 직통번호 클로징]
-• 촬영 화면: (주)오라테크 정품 시리얼 스티커 + 당일 화물 포장 장면
+• 촬영 화면: 오라테크 정품 시리얼 스티커 + 당일 화물 포장 장면
 • 화면 자막: "당일 화물 출고 · 명판 사진 카톡·전화 판독 02-2266-0989 (오라테크 1600-5157)"
 
 🏷️ 필수 해시태그 (고정댓글에 스마트스토어 링크 삽입!):
@@ -12748,7 +12946,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 ==================================================================
 제목: ${code} ${p.name} 정격 ${cap} 현장 출고 및 선택 가이드 (오라테크 공식정품)
 
-안녕하세요! 산업용 엔진윈치·특장윈치·전동호이스트 공식 수입·공급원 (주)오라테크입니다.
+안녕하세요! 산업용 엔진윈치·특장윈치·전동호이스트 공식 수입·공급원 오라테크입니다.
 요즘 현장에서 인건비 상승과 중대재해 예방 때문에 작업자 1분이 안전하게 중량물을 견인·인양할 수 있는 정품 윈치 문의가 정말 많습니다.
 
 오늘 당일 화물로 시운전 검수를 마치고 출고된 모델은 바로 [${code}] (${p.name})입니다!
@@ -12760,12 +12958,12 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 
 ■ 2. 저가 무인증 직구 제품과 반드시 비교해 보세요!
 시중의 저가 모조품은 표기 하중의 절반도 못 당기고 코일이 타거나, 고장 시 부품이 없어 장비 전체를 폐기해야 하는 경우가 많습니다.
-저희 (주)오라테크에서 출고되는 모든 [${code}] 정품은 담당 엔지니어가 출고 전 부하 테스트와 브레이크 잠금 검수를 100% 완료한 뒤 발송하며, 순정 로프·와이어·리모컨·브레이크 부품을 평생 직공급해 드립니다.
+저희 오라테크에서 출고되는 모든 [${code}] 정품은 담당 엔지니어가 출고 전 부하 테스트와 브레이크 잠금 검수를 100% 완료한 뒤 발송하며, 순정 로프·와이어·리모컨·브레이크 부품을 평생 직공급해 드립니다.
 
 ■ 3. 우리 현장에 맞는 윈치 용량, 사진 1장으로 1분 만에 확인하세요!
 장착하실 차량 적재함, 현장 구조물, 혹은 기존에 쓰시던 윈치 명판 사진을 찍어 카카오톡(오라테크) 또는 1600-5157로 주시면 오라테크 기술진이 정확한 규격과 정식 직인 견적서를 즉시 보내드립니다. (국세청 전자세금계산서·나라장터·스마트스토어 법인카드 결제 지원)
 
-📞 (주)오라테크 대표상담: 1600-5157 / 직통 기술상담: 02-2266-0989`;
+📞 오라테크 대표상담: 1600-5157 / 직통 기술상담: 02-2266-0989`;
         showToast(`✍️ [${code}] 네이버 블로그 상위노출 시공사례 원고가 생성되었습니다!`);
       }
     }
@@ -12779,7 +12977,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 
       const templates = {
         forestry: `[오라테크 산림·벌목 시즌 무상점검 및 로프 특가 안내]
-사장님 안녕하십니까, 윈치 전문기업 (주)오라테크입니다.
+사장님 안녕하십니까, 윈치 전문기업 오라테크입니다.
 본격적인 간벌·산림 작업 시즌을 맞아 기존 저희 오라테크 엔진윈치(혼다 포터블 PCW-5000 / 도크마 VF-150 등)를 애용해 주신 거래처 사장님들께 안내드립니다.
 
 1) 요즘 가장 많이 찾으시는 신형 포터블 혼다 엔진윈치 & 무선 배터리윈치 당일출고 재고 완비
@@ -12787,19 +12985,19 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 3) 사용 중이신 장비 시동·기어 점검 및 보상판매 상담 환영
 
 필요하신 부자재나 견적 있으시면 언제든 편하게 답장 또는 전화 주십시오! 늘 안전한 작업 되시길 기원합니다.
-- (주)오라테크 배상 (1600-5157 / 직통 02-2266-0989) -`,
+- 오라테크 배상 (1600-5157 / 직통 02-2266-0989) -`,
 
         truck: `[오라테크 특장·셀프로더·구난윈치 거래처 특별 안내]
-대표님 안녕하십니까, (주)오라테크입니다.
+대표님 안녕하십니까, 오라테크입니다.
 항상 저희 윈치 제품을 믿고 찾아주셔서 깊이 감사드립니다.
 
 현재 1톤~5톤 셀프로더 및 특장차량용 12V/24V 고하중 구난윈치(DV 시리즈), PTO 유압윈치, 그리고 작업 효율을 2배 높여주는 [장거리 방수 무선리모컨 세트 & 정품 와이어로프] 특판 재고를 넉넉히 확보해 두었습니다.
 
 기존 윈치 교체나 신규 특장 제작 건이 있으실 때 장착부 사진 한 장만(카카오톡 오라테크 / 1600-5157) 보내주시면 거래처 우대 단가로 당일 화물 직발송해 드리겠습니다!
-- (주)오라테크 드림 (1600-5157) -`,
+- 오라테크 드림 (1600-5157) -`,
 
         mro: `[오라테크 기존 구매고객 전용 소모품(로프·와이어·리모컨) 특별 할인]
-안녕하십니까 고객님, 윈치·호이스트 공식 수입원 (주)오라테크입니다.
+안녕하십니까 고객님, 윈치·호이스트 공식 수입원 오라테크입니다.
 중량물 작업 전 와이어 소선 끊어짐이나 섬유 로프 마모를 미리 교체하셔야 현장 안전사고와 장비 손상을 막을 수 있습니다.
 
 ■ 기존 구매 거래처 우대 품목 (당일 택배 발송)
@@ -12809,15 +13007,15 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
 
 쓰시는 모델명이나 사진만 카카오톡(오라테크) 또는 1600-5157로 주시면 딱 맞는 순정 규격으로 오늘 바로 발송해 드립니다!`,
 
-        gov: `[(주)오라테크 관공서·산림조합·법인 정품 장비 납품 및 견적 지원 안내]
-담당자님 안녕하십니까, 산업용 윈치·호이스트 공식 공급원 (주)오라테크입니다.
+        gov: `[오라테크 관공서·산림조합·법인 정품 장비 납품 및 견적 지원 안내]
+담당자님 안녕하십니까, 산업용 윈치·호이스트 공식 공급원 오라테크입니다.
 금년도 사업 현장 장비 확충 및 잔여 예산 집행 시즌을 맞아 공공기관·법인 전용 행정 서류 일괄 지원을 안내드립니다.
 
 • 주요 품목: 캐나다 포터블 혼다 엔진윈치(PCW-5000/4000/3000Li), 이탈리아 도크마 산림윈치, 220V/380V 전동윈치·호이스트 전 규격
 • 행정 지원: 정식 직인 견적서 · 비교견적서 · 상세 규격서 10분 내 즉시 발행 (나라장터/법인카드/전자세금계산서 즉시 대응)
 
 필요하신 사양을 말씀해 주시면 예산 범위에 맞춘 최적 규격서를 즉시 송부드리겠습니다.
-- (주)오라테크 기술영업부 (1600-5157 / 02-2266-0989) -`
+- 오라테크 기술영업부 (1600-5157 / 02-2266-0989) -`
       };
 
       ta.value = templates[kind] || templates.forestry;
@@ -12833,7 +13031,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       const apiKey = getGeminiKey();
       showToast(`💎 Gemini 4 Carbon이 [${siteType}] 맞춤 번들링 섹션을 설계 중입니다...`);
 
-      const prompt = `당신은 (주)오라테크의 산업기계 B2B 상세페이지 수석 엔지니어입니다.
+      const prompt = `당신은 오라테크의 산업기계 B2B 상세페이지 수석 엔지니어입니다.
 현재 제품: [${p.code}] ${p.name} (정격: ${p.pull || p.cap}, 동력: ${p.engine}, 로프: ${p.rope})
 타겟 산업 현장: "${siteType}"
 
@@ -12876,7 +13074,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
       if (!added) {
         p.customSections.push({
           title: `💎 [${siteType}] 전용 [${p.code}] 고효율 풀세트 엔지니어링 제안`,
-          body: `• <b>현장 맞춤형 정격 성능:</b> [${siteType}]의 고부하 작업 환경에서도 정격 ${p.pull || p.cap} 출력을 안정적으로 유지합니다.<br>• <b>필수 동반 구매(번들) 추천:</b> 전용 고강도 로프/와이어 연장 + 2배 배력 스윙 도르래(활차) + 결속 슬링벨트 구성 시 작업 속도와 안전율이 200% 향상됩니다.<br>• <b>법적 안전 및 B2B 직납 보증:</b> 견인(Pulling)과 수직 인양(Lifting) 정격 기준을 준수하며, (주)오라테크 당일 화물 출고 및 국세청 전자세금계산서·직인 규격서를 즉시 발행합니다.`
+          body: `• <b>현장 맞춤형 정격 성능:</b> [${siteType}]의 고부하 작업 환경에서도 정격 ${p.pull || p.cap} 출력을 안정적으로 유지합니다.<br>• <b>필수 동반 구매(번들) 추천:</b> 전용 고강도 로프/와이어 연장 + 2배 배력 스윙 도르래(활차) + 결속 슬링벨트 구성 시 작업 속도와 안전율이 200% 향상됩니다.<br>• <b>법적 안전 및 B2B 직납 보증:</b> 견인(Pulling)과 수직 인양(Lifting) 정격 기준을 준수하며, 오라테크 당일 화물 출고 및 국세청 전자세금계산서·직인 규격서를 즉시 발행합니다.`
         });
       }
 
@@ -13037,7 +13235,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
             headers: ghHeaders,
             body: JSON.stringify({
               name: repoName,
-              description: '(주)오라테크 스마트스토어 상세페이지 AI 스튜디오 v3.0',
+              description: '오라테크 스마트스토어 상세페이지 AI 스튜디오 v3.0',
               private: false,
               auto_init: true
             })
@@ -13116,7 +13314,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h3 id="erpCatalogModalTitle" class="font-black text-white text-base">(주)오라테크 통합 품목 카탈로그</h3>
+            <h3 id="erpCatalogModalTitle" class="font-black text-white text-base">오라테크 통합 품목 카탈로그</h3>
             <span id="erpSyncSourceBadge" class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               ERP 169종 + 공식홈 자동 연동
@@ -13187,7 +13385,7 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
     <div class="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <i class="fa-solid fa-file-invoice text-amber-400 text-lg"></i>
-        <h3 class="font-black text-white text-sm">(주)오라테크 관공서·나라장터(G2B)·법인 제출용 공식 견적서 & 규격서</h3>
+        <h3 class="font-black text-white text-sm">오라테크 관공서·나라장터(G2B)·법인 제출용 공식 견적서 & 규격서</h3>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="printOfficialQuote()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
@@ -13278,134 +13476,6 @@ AI 상투어·번역체('혁신적','최상의','극대화','솔루션','아키�
     </div>
   </div>
 </div>
-<!-- ORA_PWA_HELPER_START -->
-  <style id="oraPwaStyle">
-    #oraPwaModalBg {
-      position: fixed; inset: 0; z-index: 9998; background: rgba(9, 17, 31, 0.72);
-      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    #oraPwaModalBg.open { display: flex; }
-    #oraPwaModalCard {
-      width: 100%; max-width: 420px; background: #ffffff; color: #0f172a; border-radius: 18px;
-      padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      max-height: 90dvh; overflow-y: auto; line-height: 1.5;
-    }
-    @media (max-width: 640px) {
-      #oraPwaModalBg { align-items: flex-end; padding: 0; }
-      #oraPwaModalCard { border-radius: 20px 20px 0 0; max-width: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-    }
-  </style>
-  <div id="oraPwaModalBg" onclick="if(event.target===this) window.__oraPwaCloseModal()">
-    <div id="oraPwaModalCard" role="dialog" aria-modal="true" aria-label="웹앱 설치 안내">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <img id="oraPwaModalIcon" src="./icon-192.png" alt="상세 스튜디오" style="width:56px;height:56px;border-radius:14px;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,0.2);background:#0f172a;" />
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:11px;font-weight:800;color:#2563eb;letter-spacing:0.04em;">MOBILE WEB APP (PWA)</div>
-          <div style="font-size:17px;font-weight:800;color:#0f172a;">상세 스튜디오</div>
-          <div style="font-size:12px;color:#64748b;">오라테크 스마트스토어 상세페이지 AI 스튜디오</div>
-        </div>
-        <button type="button" onclick="window.__oraPwaCloseModal()" style="border:none;background:#f1f5f9;color:#475569;width:32px;height:32px;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;flex-shrink:0;">✕</button>
-      </div>
-      <div id="oraPwaNativeBtnWrap" style="display:none;margin-bottom:12px;">
-        <button type="button" onclick="window.__oraPwaTriggerNativePrompt()" style="width:100%;padding:12px 14px;border:none;border-radius:12px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:14px;font-weight:800;cursor:pointer;">📲 지금 바로 앱으로 설치하기</button>
-      </div>
-      <div id="oraPwaHttpsNotice" style="display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#78350f;">
-        <b>💡 폰 설치 안내:</b> 현재 로컬 파일(<code>file://</code>) 또는 비보안 주소로 열려 있습니다. 스마트폰에서는 아래 공식 HTTPS 주소를 열면 앱으로 설치됩니다!<br>
-        <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
-          <input id="oraPwaHttpsInput" type="text" readonly value="https://igan3w.github.io/studio/" style="flex:1;min-width:0;padding:6px 8px;border:1px solid #d97706;border-radius:6px;font-size:11.5px;background:#fff;color:#0f172a;font-family:monospace;" />
-          <button type="button" onclick="window.__oraPwaCopyUrl()" style="padding:6px 10px;border:none;border-radius:6px;background:#d97706;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">주소복사</button>
-        </div>
-      </div>
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 13px;font-size:12.5px;color:#334155;display:grid;gap:9px;">
-        <div><b>🍎 아이폰 · 아이패드 (Safari):</b><br>하단 가운데 <b>공유 버튼 [□↑]</b> → 아래로 내려 <b>[홈 화면에 추가] → [추가]</b></div>
-        <div style="border-top:1px dashed #cbd5e1;padding-top:8px;"><b>🤖 갤럭시 · 안드로이드 (Chrome / 삼성인터넷):</b><br>브라우저 <b>[⋮ / ☰ 메뉴]</b> → <b>[앱 설치]</b> 또는 <b>[현재 페이지 추가 → 홈 화면]</b></div>
-        <div style="border-top:1px dashed #cbd5e1;padding-top:8px;font-size:11.5px;color:#64748b;">※ 카톡 링크로 열었다면 <b>[⋮ / ⋯ → 다른 브라우저로 열기]</b> 후 설치해 주세요.</div>
-      </div>
-      <a id="oraPwaHubLink" href="https://igan3w.github.io/apps/" target="_blank" style="display:block;text-align:center;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:12.5px;font-weight:700;text-decoration:none;">📱 7개 전체 웹앱 통합 설치 허브 열기 ↗</a>
-    </div>
-  </div>
-  <script id="oraPwaScript">
-    (function() {
-      const APP_KEY = 'studio';
-      const OFFICIAL_HTTPS_URL = 'https://igan3w.github.io/studio/';
-      const IS_STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-      const IS_SECURE_SW = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
 
-      if (IS_STANDALONE) {
-        document.documentElement.classList.add('ora-pwa-standalone');
-        const pill = document.getElementById('oraPwaInstallBtn');
-        if (pill) pill.style.display = 'none';
-      }
-
-      if ('serviceWorker' in navigator && IS_SECURE_SW) {
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
-        });
-      }
-
-      // Keep server-hosted 7-app launcher links pointed cleanly when opened on Railway/localhost
-      const isSrv = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || (location.hostname.endsWith('.up.railway.app') || location.hostname.endsWith('.onrender.com')));
-      const hubEl = document.getElementById('oraPwaHubLink');
-      if (hubEl && isSrv) hubEl.href = '/apps/';
-      const iconEl = document.getElementById('oraPwaModalIcon');
-      if (iconEl) {
-        iconEl.onerror = function() {
-          this.onerror = null;
-          this.src = isSrv ? '/pwa/' + APP_KEY + '/icon-192.png' : ('https://oratech-manager.onrender.com/pwa/' + APP_KEY + '/icon-192.png');
-        };
-      }
-
-      window.__oraDeferredPwaPrompt = null;
-      window.addEventListener('beforeinstallprompt', function(e) {
-        e.preventDefault();
-        window.__oraDeferredPwaPrompt = e;
-        const wrap = document.getElementById('oraPwaNativeBtnWrap');
-        if (wrap) wrap.style.display = 'block';
-        const pill = document.getElementById('oraPwaInstallBtn');
-        if (pill && !IS_STANDALONE) {
-          pill.style.display = '';
-          pill.setAttribute('data-pwa-ready', '1');
-        }
-      });
-
-      window.addEventListener('appinstalled', function() {
-        window.__oraDeferredPwaPrompt = null;
-        const wrap = document.getElementById('oraPwaNativeBtnWrap');
-        if (wrap) wrap.style.display = 'none';
-        const pill = document.getElementById('oraPwaInstallBtn');
-        if (pill) pill.style.display = 'none';
-      });
-
-      window.__oraPwaTriggerNativePrompt = async function() {
-        if (!window.__oraDeferredPwaPrompt) return;
-        window.__oraDeferredPwaPrompt.prompt();
-        try { await window.__oraDeferredPwaPrompt.userChoice; } catch (_) {}
-        window.__oraDeferredPwaPrompt = null;
-        window.__oraPwaCloseModal();
-      };
-
-      window.__oraPwaCopyUrl = function() {
-        const val = document.getElementById('oraPwaHttpsInput')?.value || OFFICIAL_HTTPS_URL;
-        if (navigator.clipboard) navigator.clipboard.writeText(val).then(function() { alert('공식 웹앱 주소가 복사되었습니다!\n' + val); }).catch(function() {});
-      };
-
-      window.__oraPwaOpenModal = function() {
-        if (window.__oraDeferredPwaPrompt) {
-          window.__oraPwaTriggerNativePrompt();
-          return;
-        }
-        const notice = document.getElementById('oraPwaHttpsNotice');
-        if (notice) notice.style.display = IS_SECURE_SW ? 'none' : 'block';
-        const inp = document.getElementById('oraPwaHttpsInput');
-        if (inp) inp.value = (APP_KEY === 'kimdaeri' ? OFFICIAL_HTTPS_URL : OFFICIAL_HTTPS_URL);
-        document.getElementById('oraPwaModalBg')?.classList.add('open');
-      };
-
-      window.__oraPwaCloseModal = function() {
-        document.getElementById('oraPwaModalBg')?.classList.remove('open');
-      };
-    })();
-  </script>
-  <!-- ORA_PWA_HELPER_END -->
 </body>
 </html>
