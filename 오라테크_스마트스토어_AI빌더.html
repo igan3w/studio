@@ -3741,6 +3741,8 @@
         let added = 0;
         for (const item of rawList) {
           const baseCode = String(item.code || item.id || '').trim();
+          const itemName = String(item.name || '').trim();
+          if (/찾아오시는길/i.test(itemName)) continue;
           const normKey = normCatalogCodeKey(baseCode);
           if (!baseCode || !normKey) continue;
           const thumb = item.thumbLocal
@@ -3762,7 +3764,7 @@
             cat: mapOfficialCatToStudio(item.cat, item.subCat, item.name),
             series: item.subCat || item.cat || '오라테크 카탈로그',
             cap: item.cap || '제원표 참조',
-            power: item.specSummary || '',
+            power: /찾아오시는길|온라인문의/.test(item.specSummary || '') ? '' : (item.specSummary || ''),
             rope: '',
             price: 0,
             img: thumb,
