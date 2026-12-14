@@ -1,0 +1,100 @@
+/* Keep controls independent of preview paper size. Preview widths are content px,
+   not device-frame widths; narrow workspaces scroll inside the stage. */
+:root{--ws-paper:390px;--ws-blue:#78c4fa;--ws-line:#27426b;--ws-bg:#091832}
+body:not(.ora-viewer-mode) header.ora-studio-header{height:auto;min-height:46px;flex-wrap:wrap;gap:7px;padding-block:7px}
+body:not(.ora-viewer-mode) header.ora-studio-header>div{flex-wrap:wrap;max-width:100%;min-width:0;flex-shrink:1}
+body:not(.ora-viewer-mode) #quickModelSel{min-width:0;flex:1 1 155px}
+body:not(.ora-viewer-mode) .ora-studio-header>div:first-of-type>button{min-height:28px}
+.ora-studio-header button{min-height:28px}
+body.ora-viewer-mode #studioDock,body.ora-viewer-mode #wsViewport{display:none!important}
+#studioDock,#wsViewport,.ws-dialog{color:#e8f1ff;font-family:'Pretendard',sans-serif}
+#studioDock{display:flex;flex:none;justify-content:center;align-items:center;gap:8px;padding:7px 12px;background:#0a1935;border-bottom:1px solid var(--ws-line);z-index:39}
+#studioDock button,#wsViewport button,.ws-dialog button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #335484;background:#14284b;color:#edf4ff;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap;line-height:1.2;padding:8px 13px;min-height:34px;cursor:pointer}
+#studioDock button:hover,#wsViewport button:hover,.ws-dialog button:hover{background:#1f416e}
+#studioDock button:focus-visible,#wsViewport button:focus-visible,.ws-dialog :focus-visible{outline:3px solid #86c7ff;outline-offset:1px}
+#studioDock .ws-cta,.ws-dialog .ws-cta,#wsViewport [aria-pressed=true],#studioDock [aria-pressed=true]{background:#2262cc;color:white;border-color:#548cde}
+#wsViewport{display:flex;flex:none;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 0 9px;width:100%}
+#wsViewport button{font-size:12px;padding:6px 10px;min-height:32px}
+#wsViewport .ws-muted{color:#aec5e7;font-size:12px;line-height:1.4}
+#studioPreviewToolbar>span{max-width:100%;flex-wrap:wrap;min-width:0}
+#studioPreviewToolbar>span>button{min-height:27px;font-size:11px}
+#studioPreviewToolbar #auditDiagnosticPopover{max-height:65dvh;overflow:auto}
+#studioPreviewToolbar .ws-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{min-width:0}
+#splitStage,#splitStage.is-split{display:flex;justify-content:flex-start;align-items:stretch;min-width:0;max-width:100%;overflow:auto;overscroll-behavior-x:contain;gap:14px;padding:0;scrollbar-color:#6b86aa #091832}
+#splitStage #previewFrame,#splitStage #mobileMirrorFrame{padding:0;border:none!important;border-radius:0!important;box-shadow:0 1px 15px #0004;min-height:0!important;flex:none;scrollbar-width:none;max-width:none!important;height:100%;overscroll-behavior:auto}
+#splitStage #previewFrame::-webkit-scrollbar,#splitStage #mobileMirrorFrame::-webkit-scrollbar{display:none}
+#splitStage #previewFrame{margin-inline:auto}
+#splitStage.is-split #previewFrame{margin-right:0}
+#splitStage.is-split #mobileMirrorFrame{margin-right:auto}
+#splitStage #previewFrame.mobile-frame,#splitStage #mobileMirrorFrame{width:var(--ws-paper)!important}
+#splitStage #previewFrame.pc-frame{width:860px!important}
+#splitStage #previewContainer,#splitStage #previewMobileMirror{width:100%;padding:0;margin:0}
+body.ora-viewer-mode #splitStage #previewFrame{width:min(860px,100%)!important}
+body.ws-tools-off:not(.ora-viewer-mode) :is(aside,.ora-studio-ecosys,.ora-lineup-bar,header.ora-studio-header){display:none!important}
+#wsDockSku{color:#9cc6f6;font-size:13px;font-weight:800;letter-spacing:0;max-width:220px;padding-right:12px;border-right:1px solid var(--ws-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-dialog{width:min(550px,calc(100vw - 24px));max-height:90dvh;overscroll-behavior:contain;background:var(--ws-bg);border:1px solid #416298;box-shadow:0 20px 90px #0008;padding:20px;border-radius:16px;margin:auto;overflow:auto}
+.ws-dialog::backdrop{background:#020916b5;backdrop-filter:blur(3px)}
+.ws-dialog header,.ws-dialog .ws-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.ws-dialog h2{font-size:20px;line-height:1.4;font-weight:800;overflow-wrap:anywhere;max-width:80%}
+.ws-dialog h3{font-size:15px;font-weight:800}
+.ws-dialog p,.ws-dialog label{color:#bacce4;font-size:13px;line-height:1.65;margin:7px 0;word-break:keep-all}
+.ws-dialog .ws-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ws-dialog section{border-top:1px solid var(--ws-line);padding:14px 0;margin:10px 0}
+.ws-dialog input[type=text]{width:100%;font-size:15px;color:white;background:#0d2447;padding:8px;border:1px solid #45618b;border-radius:6px}
+.ws-dialog input[type=file]{width:100%;font-size:13px}
+.ws-dialog input[type=file]::file-selector-button{cursor:pointer;background:#244273;padding:8px;border:none;color:white;border-radius:5px}
+.ws-dialog img{width:auto;max-width:100%;max-height:220px;margin:12px auto;background:#fff;border-radius:7px}
+.ws-dialog small{display:block;color:#ffc879;font-size:12px;line-height:1.55}
+.ws-dialog .ws-note{border-left:3px solid #7db8f0;background:#112442;color:#ddecff;padding:8px 12px}
+.ws-dialog button:disabled{opacity:.5;cursor:default}
+body.ws-tools-off:not(.ora-viewer-mode) main{padding-top:10px}
+.ora-sec-toolbar{flex-wrap:wrap;max-width:calc(100% - 18px);border-radius:10px}
+@media (max-width:1260px){body:not(.ora-viewer-mode) aside{width:410px}#studioDock{gap:6px}#studioDock button{padding-inline:11px}}
+@media (max-width:960px){
+ body:not(.ora-viewer-mode){height:100dvh!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column}
+ body:not(.ora-viewer-mode)>.flex-1.flex.overflow-hidden{flex:1 1 auto!important;min-height:0;overflow:hidden!important}
+ body:not(.ora-viewer-mode) aside{flex:1;min-height:0!important;max-height:none!important;overflow:auto}
+ body:not(.ora-viewer-mode):not(.ws-tools-off) main{display:none!important}
+ body:not(.ora-viewer-mode) #tabContent1{overflow:auto}
+ body:not(.ora-viewer-mode) #tabContent1>*{flex-shrink:0}
+ body:not(.ora-viewer-mode) #tabContent1 #chatHistory{min-height:100px}
+ body:not(.ora-viewer-mode) main{padding:0 0 env(safe-area-inset-bottom,0px)!important;min-height:0!important;overflow:hidden!important}
+ body:not(.ora-viewer-mode) .ora-studio-header>div:last-child{display:none}
+ body:not(.ora-viewer-mode) .ora-studio-header img{display:none}
+ body:not(.ora-viewer-mode) .ora-studio-header>div:first-child{display:grid;grid-template-columns:auto 1fr auto;width:100%;gap:6px}
+ body:not(.ora-viewer-mode) .ora-studio-header>div:first-child>button{min-width:0;justify-content:center}
+ body:not(.ora-viewer-mode) .ora-studio-header>div:first-child>#btnBatchGenerate{grid-column:1/3}
+ body:not(.ora-viewer-mode) #quickModelSel{width:100%;max-width:none}
+ #studioDock{order:-2;gap:5px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 6px;background:#0c2247}
+ #wsDockSku{display:none}
+ #studioDock button,#wsViewport button{font-size:12px;min-width:0;padding:7px 4px;min-height:38px}
+ #studioDock [data-ws=export]{font-size:11.5px}
+ #studioDock [data-ws=photo],#studioDock [data-ws=save]{display:none}
+ #wsViewport{gap:4px;padding:4px 6px 7px;flex-wrap:nowrap}
+ #wsViewport button{font-size:12px;flex:1 0 auto;padding:6px;min-height:32px}
+ #wsViewport .ws-muted{display:none}
+ #studioPreviewToolbar{padding:8px 6px 2px;max-height:32dvh;overflow:auto;justify-content:center}
+ #studioPreviewToolbar>span{width:100%;gap:4px}
+ #studioPreviewToolbar>span>button{min-height:30px;font-size:11px}
+ #studioPreviewToolbar>span:first-child{justify-content:space-between}
+ #studioPreviewToolbar>span:first-child>span:not(#previewBadge),#studioPreviewToolbar>span:last-child>span{display:none}
+ #studioPreviewToolbar>span:first-child>button:not(#btnToggleVisualEdit,#btnUndoEdit,#auditScoreBadge){display:none}
+ #studioPreviewToolbar>span:last-child button{flex:1 1 26%;font-size:11px;padding:5px;margin:0}
+ #studioPreviewToolbar>span:last-child button[onclick^="exportCustom"]{flex-basis:14%}
+ #studioPreviewToolbar #auditDiagnosticPopover{position:fixed;left:50%;transform:translateX(-50%);top:12dvh;max-height:76dvh}
+ #toast{max-width:94vw;right:3vw}
+ #erpCatalogModal{padding:6px}
+ #erpCatalogModal>div>div:first-child{flex-wrap:wrap;gap:10px;padding:10px}
+ #erpCatalogModal>div>div:first-child>div:first-child{min-width:0}
+ #erpCatalogModal>div>div:first-child>div:first-child>div:first-child{display:none}
+ #erpCatalogModalTitle{font-size:13px}
+ #erpCatalogModalTitle+span{display:none}
+ #erpCatalogModal input{min-width:0!important}
+ #oraBossViewerBar select,#oraBossViewerBar>div{max-width:100%;min-width:0}
+ #oraBossViewerBar>div>div:not(:first-child){flex-wrap:wrap}
+}
+@media (max-width:370px){#studioDock button{font-size:11px}#studioPreviewToolbar #previewBadge{max-width:80px;text-overflow:ellipsis;overflow:hidden}}
+@media (max-height:560px){#studioPreviewToolbar{max-height:26dvh;overflow:auto}}
+
+@media (max-width:960px){#studioPreviewToolbar #btnToggleVisualEdit{display:none}#studioPreviewToolbar #previewBadge{max-width:min(36vw,190px);overflow:hidden;text-overflow:ellipsis}}
